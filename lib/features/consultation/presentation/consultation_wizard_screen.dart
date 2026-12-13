@@ -13,11 +13,29 @@ class ConsultationWizardScreen extends StatefulWidget {
 class _ConsultationWizardScreenState extends State<ConsultationWizardScreen> {
   int _step = 0;
   String _species = 'Canino';
+  String _view = 'Lateral izq.';
   String _diagnosisType = 'Presuntivo';
+  final List<List<Offset>> _strokes = [];
+  List<Offset> _currentStroke = [];
   final _motiveCtrl = TextEditingController();
   final _diagnosisCtrl = TextEditingController();
   final _treatmentCtrl = TextEditingController(text: 'Antibiótico');
   final _priceCtrl = TextEditingController(text: '18000');
+
+  String? get _diagramAsset {
+    switch (_species) {
+      case 'Canino':
+        return _view == 'Frontal'
+            ? 'assets/diagramas/perro_frontal.jpg'
+            : 'assets/diagramas/perro_lateral_izquierda.jpg';
+      case 'Equino':
+        return 'assets/diagramas/equino_lateral_izquierda.jpg';
+      case 'Bovino':
+        return 'assets/diagramas/bovino_superior.jpg';
+      default:
+        return null;
+    }
+  }
 
   @override
   void dispose() {
@@ -104,16 +122,73 @@ class _ConsultationWizardScreenState extends State<ConsultationWizardScreen> {
           Step(
             title: const Text('2. Diagrama anatómico'),
             isActive: _step >= 1,
-            content: Container(
-              height: 160,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.grey.shade400),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Center(
-                child: Text('Lienzo anatómico ($_species · Lateral izq / Frontal / Sup)'),
-              ),
+            content: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (_species == 'Canino')
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: SegmentedButton<String>(
+                      segments: const [
+                        ButtonSegment(value: 'Lateral izq.', label: Text('Lateral izq.')),
+                        ButtonSegment(value: 'Frontal', label: Text('Frontal')),
+                      ],
+                      selected: {_view},
+                      onSelectionChanged: (s) => setState(() => _view = s.first),
+                    ),
+                  ),
+                Container(
+                  height: 220,
+                  width: double.infinity,
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    border: Border.all(color: Colors.grey.shade400),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (_diagramAsset != null)
+                        Image.asset(_diagramAsset!, fit: BoxFit.contain)
+                      else
+                        Center(
+                          child: Text(
+                            'Silueta de $_species (sin imagen en APK base; puedes dibujar aquí)',
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      GestureDetector(
+                        onPanStart: (d) => setState(() => _currentStroke = [d.localPosition]),
+                        onPanUpdate: (d) => setState(() => _currentStroke = [..._currentStroke, d.localPosition]),
+                        onPanEnd: (_) => setState(() {
+                          if (_currentStroke.isNotEmpty) {
+                            _strokes.add(_currentStroke);
+                            _currentStroke = [];
+                          }
+                        }),
+                        child: CustomPaint(
+                          painter: _DiagramPainter(
+                            strokes: _strokes,
+                            currentStroke: _currentStroke,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: () => setState(() {
+                      _strokes.clear();
+                      _currentStroke = [];
+                    }),
+                    icon: const Icon(Icons.delete_outline, size: 18),
+                    label: const Text('Limpiar trazos'),
+                  ),
+                ),
+              ],
             ),
           ),
           Step(
@@ -146,4 +221,32 @@ class _ConsultationWizardScreenState extends State<ConsultationWizardScreen> {
       ),
     );
   }
+}
+
+class _DiagramPainter extends CustomPainter {
+  const _DiagramPainter({
+    required this.strokes,
+    required this.currentStroke,
+  });
+
+  final List<List<Offset>> strokes;
+  final List<Offset> currentStroke;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = AppTheme.alertRed
+      ..strokeWidth = 3.0
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+
+    for (final stroke in [...strokes, currentStroke]) {
+      for (var i = 0; i < stroke.length - 1; i++) {
+        canvas.drawLine(stroke[i], stroke[i + 1], paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DiagramPainter oldDelegate) => true;
 }
