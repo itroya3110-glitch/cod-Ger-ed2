@@ -1,0 +1,337 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VetET — Ficha del Paciente</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy-clinic': '#0B2E59',
+        'clean-canvas': '#F8FAFC',
+        'amber-accent': '#D97707',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'light-primary': '#0B2E59',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D6E3FF',
+        'light-on-primary-container': '#0B2E59',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDCC3',
+        'light-on-secondary-container': '#4D2600',
+        'light-tertiary': '#475569',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E2E8F0',
+        'light-on-tertiary-container': '#0F172A',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-warning': '#904D00',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDCC3',
+        'light-on-warning-container': '#4D2600',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0D1C2E',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E6EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D5E3FC',
+        'light-on-surface': '#0D1C2E',
+        'light-surface-variant': '#E0E2EC',
+        'light-on-surface-variant': '#334155',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#C4C6D0',
+        'light-inverse-surface': '#233144',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#ABC7FB',
+        'dark-primary': '#ABC7FB',
+        'dark-on-primary': '#0E305B',
+        'dark-primary-container': '#0B2E59',
+        'dark-on-primary-container': '#D6E3FF',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#6E3900',
+        'dark-on-secondary-container': '#FFDCC3',
+        'dark-tertiary': '#CBD5E1',
+        'dark-on-tertiary': '#1E293B',
+        'dark-tertiary-container': '#334155',
+        'dark-on-tertiary-container': '#E2E8F0',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-warning': '#FFB77D',
+        'dark-on-warning': '#4D2600',
+        'dark-warning-container': '#6E3900',
+        'dark-on-warning-container': '#FFDCC3',
+        'dark-background': '#051425',
+        'dark-on-background': '#D5E3FC',
+        'dark-surface': '#051425',
+        'dark-surface-dim': '#051425',
+        'dark-surface-bright': '#2C3A4D',
+        'dark-surface-container-lowest': '#010F20',
+        'dark-surface-container-low': '#0D1C2E',
+        'dark-surface-container': '#122032',
+        'dark-surface-container-high': '#1D2B3D',
+        'dark-surface-container-highest': '#283648',
+        'dark-on-surface': '#D5E3FC',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#C4C6D0',
+        'dark-outline': '#8E909A',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#D5E3FC',
+        'dark-inverse-on-surface': '#233144',
+        'dark-inverse-primary': '#0B2E59',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Top App Bar -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant dark:bg-dark-surface dark:border-dark-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <button type="button" aria-label="Volver" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">
+          Ficha del paciente
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs">
+        <button type="button" id="theme-toggle" aria-label="Cambiar modo claro u oscuro" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant dark:bg-dark-surface-container dark:text-dark-on-surface dark:border-dark-outline-variant">
+          <span class="material-symbols-outlined text-title-md" id="theme-icon" aria-hidden="true">dark_mode</span>
+        </button>
+        <button type="button" aria-label="Editar ficha" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant dark:bg-dark-surface-container dark:text-dark-on-surface dark:border-dark-outline-variant">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="px-page-margin pt-gutter-lg flex flex-col gap-section">
+
+      <!-- Patient Profile Card -->
+      <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant dark:bg-dark-surface-container-low dark:border-dark-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-lg">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDgbHDeAb8LN41uKfo5asgGKklgbz0vlK38fUTaf0YayiStnbhBmFYzWA9WtzDCu_JiZCBrSYb56U-XJKblJePhbfr_RjZU6PbwwNwXVJPpr0WyvaK0IPheSsoXoPz0nXyQ6TBG6DQfhWKsCulcQvNFjmBFBhv198vaFWTopAKWC7KhnJ_YhruS2xaT5dNr-SV80SV-bU2L5WYs7O3p08ojiNOPK8ySs_erBD2lun_q-g4z8uef7UnDSU0" alt="Luna, Golden Retriever" class="w-20 h-20 rounded-lg object-cover shrink-0 border border-light-outline-variant">
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <div class="flex items-center gap-gutter-sm">
+              <h2 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Luna</h2>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Hembra</span>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+              Canino · Golden Retriever · 4 años
+            </p>
+            <div class="flex items-center gap-gutter-md pt-gutter-xs">
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="label-md">
+                <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">monitor_weight</span>
+                28.4 kg
+              </span>
+              <span class="font-mono text-mono-sm text-light-outline dark:text-dark-outline tabular-nums" data-design-text-token="mono-sm">ID #VET-0419</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-title-lg text-light-secondary dark:text-dark-secondary shrink-0" aria-hidden="true">person</span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-label text-label-sm text-light-outline dark:text-dark-outline" data-design-text-token="label-sm">Tutor responsable</span>
+              <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="label-lg">Carlos Mendoza</span>
+            </div>
+          </div>
+          <a href="tel:5541208890" class="inline-flex items-center gap-gutter-xs min-h-11 px-gutter-md rounded-md bg-light-surface-container-low text-light-on-surface border border-light-outline-variant dark:bg-dark-surface-container dark:text-dark-on-surface dark:border-dark-outline-variant font-label text-label-md shrink-0">
+            <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">call</span>
+            <span data-design-text-token="label-md">Llamar</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Medical Alerts / Allergies Banner -->
+      <section role="alert" class="rounded-lg bg-light-error-container text-light-on-error-container border border-light-error dark:bg-dark-error-container dark:text-dark-on-error-container dark:border-dark-error p-gutter-lg flex items-start gap-gutter-md">
+        <span class="material-symbols-outlined text-headline-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">warning</span>
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-headline text-title-md" data-design-text-token="title-md">Alertas médicas y alergias</span>
+          <p class="font-body text-body-md text-pretty" data-design-text-token="body-md">
+            Alergia severa a Penicilina y derivados. Sensibilidad gástrica a AINEs (usar protector gástrico previo).
+          </p>
+        </div>
+      </section>
+
+      <!-- Vacunas Section -->
+      <section data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant dark:bg-dark-surface-container-low dark:text-dark-on-surface dark:border-dark-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg text-light-primary dark:text-dark-primary" aria-hidden="true">vaccines</span>
+            <h3 class="font-headline text-title-lg" data-design-text-token="title-lg">Vacunas</h3>
+          </div>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Esquema al día</span>
+        </header>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between py-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="flex flex-col">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Antirrábica anual</span>
+              <span class="font-label text-label-sm text-light-outline dark:text-dark-outline tabular-nums" data-design-text-token="label-sm">Aplicada: 14/08/2026</span>
+            </div>
+            <span class="font-label text-label-sm text-success tabular-nums" data-design-text-token="label-sm">Vigente</span>
+          </div>
+
+          <div class="flex items-center justify-between py-gutter-xs">
+            <div class="flex flex-col">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Séxtuple canina</span>
+              <span class="font-label text-label-sm text-light-outline dark:text-dark-outline tabular-nums" data-design-text-token="label-sm">Refuerzo: 20/01/2027</span>
+            </div>
+            <span class="font-label text-label-sm text-success tabular-nums" data-design-text-token="label-sm">Vigente</span>
+          </div>
+        </div>
+
+        <footer class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <button type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">workspace_premium</span>
+            <span data-design-text-token="label-lg">Certificado de vacunación</span>
+          </button>
+        </footer>
+      </section>
+
+      <!-- Últimas consultas -->
+      <section class="flex flex-col gap-gutter-md">
+        <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">
+          Últimas consultas
+        </h3>
+
+        <div class="flex flex-col gap-gutter-md">
+          <article class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant dark:bg-dark-surface-container-low dark:border-dark-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums" data-design-text-token="mono-sm">INF-20261210-0018</span>
+                <span class="font-label text-label-sm text-light-outline dark:text-dark-outline tabular-nums" data-design-text-token="label-sm">10/12/2026</span>
+              </div>
+              <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Dermatitis alérgica estacional</span>
+              <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Dra. Valeria Ramírez · 28.4 kg</span>
+            </div>
+            <span class="material-symbols-outlined text-light-outline dark:text-dark-outline shrink-0" aria-hidden="true">chevron_right</span>
+          </article>
+
+          <article class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant dark:bg-dark-surface-container-low dark:border-dark-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums" data-design-text-token="mono-sm">INF-20261004-0102</span>
+                <span class="font-label text-label-sm text-light-outline dark:text-dark-outline tabular-nums" data-design-text-token="label-sm">04/10/2026</span>
+              </div>
+              <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Control dental y profilaxis</span>
+              <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Dr. Diego Morales · 28.1 kg</span>
+            </div>
+            <span class="material-symbols-outlined text-light-outline dark:text-dark-outline shrink-0" aria-hidden="true">chevron_right</span>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Fixed Bottom Primary Action in thumb zone -->
+    <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-light-surface-container-lowest border-t border-light-outline-variant dark:bg-dark-surface-container-low dark:border-dark-outline-variant px-page-margin py-gutter-md z-30">
+      <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full min-h-14 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-lg shadow-md hover:opacity-95 active:scale-95 transition-transform duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add</span>
+        <span data-design-text-token="label-lg">Nueva consulta</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var themeBtn = document.getElementById('theme-toggle');
+      var themeIcon = document.getElementById('theme-icon');
+      try {
+        if (localStorage.getItem('vetet-theme') === 'dark') {
+          html.classList.add('dark');
+          themeIcon.textContent = 'light_mode';
+        }
+      } catch (e) {}
+      themeBtn.addEventListener('click', function () {
+        var isDark = html.classList.toggle('dark');
+        themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        try { localStorage.setItem('vetet-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,11 +1,18 @@
-import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../features/auth/presentation/login_screen.dart';
+import '../../features/clinic_management/presentation/home_screen.dart';
+import '../../features/consultation/presentation/consultation_wizard_screen.dart';
+import '../../features/patients/presentation/patient_detail_screen.dart';
+import '../../features/reports_printing/presentation/report_preview_screen.dart';
 
 /// Rutas principales de VetET.
 abstract final class AppRoutes {
   static const login = '/login';
-  static const onboarding = '/onboarding';
   static const home = '/home';
+  static const patientDetail = '/patient';
+  static const consultation = '/consultation';
+  static const reportPreview = '/report-preview';
 }
 
 /// Router base de la aplicación.
@@ -15,21 +22,23 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.login}) {
     routes: [
       GoRoute(
         path: AppRoutes.login,
-        builder: (context, state) => const Center(
-          child: Text('VetET — Inicio de sesión'),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.onboarding,
-        builder: (context, state) => const Center(
-          child: Text('VetET — Onboarding de clínica'),
-        ),
+        builder: (context, state) => const LoginScreen(),
       ),
       GoRoute(
         path: AppRoutes.home,
-        builder: (context, state) => const Center(
-          child: Text('VetET — Panel principal'),
-        ),
+        builder: (context, state) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.patientDetail,
+        builder: (context, state) => const PatientDetailScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.consultation,
+        builder: (context, state) => const ConsultationWizardScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.reportPreview,
+        builder: (context, state) => const ReportPreviewScreen(),
       ),
     ],
   );
