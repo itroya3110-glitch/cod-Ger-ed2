@@ -1,0 +1,38 @@
+---
+description: Ante cualquier error, leer el log real antes de tocar código
+alwaysApply: true
+---
+
+# Logs primero — no se toca código a ciegas
+
+Cuando el usuario dice "falla", "no funciona", "arregla esto" o aparece un error: **el primer paso es obtener y leer el log**, no editar archivos.
+
+## Orden obligatorio
+
+1. **Reproducir** y capturar la salida real (comando, stack trace, logcat, log de la Function, job de CI). Comandos por stack: `docs/DIAGNOSTICO_POR_LOGS.md`.
+2. **Leer el error completo**, no solo la primera línea. Buscar el **primer** error real: los siguientes suelen ser cascada.
+3. **Localizar** archivo, línea y causa concreta. Si el log no lo dice, añadir un log temporal en el punto exacto y volver a ejecutar; no adivinar.
+4. **Enunciar la causa** en una frase antes de escribir el arreglo. Si no se puede enunciar, todavía no se entiende el fallo.
+5. **Arreglar** esa causa. Un cambio a la vez.
+6. **Repetir el mismo comando** y guardar la evidencia (`scripts/registro.ps1`).
+
+## Prohibido
+
+- Cambiar código "a ver si así funciona" sin haber leído el error.
+- Culpar al cliente/UI cuando el fallo puede ser de permisos o del backend: primero logs e IAM (fichas **3.33**, **4.37**).
+- Quedarse con el último error de la cascada e ignorar el primero.
+- Silenciar el síntoma (`try/catch` vacío, quitar el assert, bajar el lint) en lugar de arreglar la causa.
+- Decir "arreglado" sin volver a ejecutar el comando que fallaba.
+
+## Dónde mirar según el síntoma
+
+| Síntoma | Log que manda |
+|---|---|
+| No compila / analyze rojo | salida de `flutter analyze` / compilador (el primer error) |
+| La app crashea o se queda en blanco | consola de `flutter run` y `adb logcat` del proceso |
+| El aviso push no llega | logs de la Function/backend **antes** que el teléfono (**4.37**) |
+| Permiso denegado al leer/escribir | logs de rules/RLS en el panel del proyecto de **dev** |
+| Falla solo en CI | log del job, no la reproducción mental: comparar comando exacto |
+| Update de APK no aparece | respuesta de la config remota + `HEAD` de la URL |
+
+Detalle y comandos exactos: `docs/DIAGNOSTICO_POR_LOGS.md`.

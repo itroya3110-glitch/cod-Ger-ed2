@@ -1,0 +1,23 @@
+---
+description: Leer y actualizar lecciones aprendidas (memoria del molde) antes de programar y al cerrar
+alwaysApply: true
+---
+
+# Lecciones aprendidas — memoria de Código Germinación
+
+- **Antes de programar:** leer `docs/LECCIONES_APRENDIDAS.md` (fichas del stack del `PROJECT_PROFILE`).
+- **Al cerrar módulo / proyecto / síntoma repetido:** si el error es patrón nuevo, añadir ficha (Síntoma → Causa → Evitar → Resolver) **sin** nombre de app ni datos sensibles. Si ya existe, reforzar esa ficha; no duplicar.
+- Actualizar el checklist preventivo (§5) solo si nace una regla general.
+- Distinto de `docs/DEUDA_CODIGO_GERMINACION.md`: lecciones = hábito de app; deuda = roce del molde.
+
+## Fichas que bloquean DONE (no “después”)
+
+- Push: Function + token; IAM de la SA (`roles/datastore.user` + `roles/firebasecloudmessaging.admin`) — **3.33**, **4.37**.
+- Offline: un kick cabecera+líneas; pull vacío **no** borra; tombstone solo si el usuario borró — **3.27**, **3.28**, **3.30**.
+- Errores: log primero, causa enunciada, un arreglo (regla `22`, **4.38**, **4.37**).
+- Datos: contrato cerrado (modelo → repo → proveedor) antes de maquetar (regla `21`, **4.6**).
+- UI: ninguna pantalla sin ficha UI + `Cómo se llega` + matriz `puedeAbrir` (regla `20`, **1.10**, **1.13**, **4.9**, **4.10**).
+- Tema: cerrado y con galería aprobada **antes** de la primera pantalla; nada de color/tamaño/radio cableado (regla `23`, `docs/TEMA_VISUAL.md`).
+- APK directo: publicar al cerrar rebanada o al anunciar prueba (regla `19`, **2.13**, **2.14**).
+- E2E/Patrol: **último paso del proyecto** (`T-E2E`), nunca contra prod (**3.29**, **4.22**). No es puerta de cada tarea; al terminar se quita Patrol y se publica el release final (**2.10**).
+- Datos: **siempre nube directa** (Firebase / Supabase / hosting web) contra un entorno de **dev** separado de prod. Sin emulador ni stack local.

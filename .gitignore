@@ -1,0 +1,111 @@
+# ---------------------------------------------------------------
+# .gitignore — Flutter + Firebase/Supabase (Windows)
+# Código Germinación. Revisar antes del primer commit.
+# ---------------------------------------------------------------
+
+# --- Flutter / Dart ---
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.dart.js
+*.info.json
+*.js.deps
+*.js.map
+.metadata.bak
+
+# --- Artefactos de app (nunca al repo; se publican por Storage) ---
+*.apk
+*.aab
+*.apks
+*.ipa
+*.app.zip
+*.symbols
+
+# --- Android ---
+android/.gradle/
+android/captures/
+android/local.properties
+android/app/.cxx/
+android/.idea/
+*.iml
+*.jks
+*.keystore
+# Datos de firma: fuera del repo, la ruta va por variable (.env)
+android/key.properties
+key.properties
+
+# --- iOS / macOS ---
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Flutter/App.framework
+ios/Flutter/ephemeral/
+ios/Runner/GeneratedPluginRegistrant.*
+macos/Pods/
+macos/Flutter/ephemeral/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.moved-aside
+
+# --- Windows / Linux / Web (desktop y web builds) ---
+windows/flutter/ephemeral/
+linux/flutter/ephemeral/
+
+# --- Secretos y entorno ---
+# Solo se versiona .env.example (con marcadores, sin valores reales)
+.env
+.env.*
+!.env.example
+*.secret
+secrets/
+
+# --- Credenciales de servicio (jamás en el repo) ---
+service-account*.json
+*-service-account.json
+serviceAccountKey*.json
+
+# --- Config de proyecto Firebase generada ---
+# `google-services.json`, `GoogleService-Info.plist` y `lib/firebase_options.dart`
+# SÍ se versionan por defecto: no son claves privadas (el acceso lo cortan las
+# rules/RLS y App Check), y sin ellos el build de Android y la CI fallan en un
+# clon limpio. Por eso NO aparecen ignorados aquí.
+# Si un proyecto decide no versionarlos, se anota en docs/PROJECT_PROFILE.md y
+# se inyectan en la CI como variable/artefacto antes del build.
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# --- Supabase ---
+supabase/.temp/
+supabase/.branches/
+
+# --- IDE ---
+.idea/
+*.iws
+.vscode/*
+# Excepción: configuración compartida del equipo
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+
+# --- Sistema operativo ---
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# --- Temporales y logs ---
+*.log
+*.tmp
+*.bak
+coverage/
+test/failures/

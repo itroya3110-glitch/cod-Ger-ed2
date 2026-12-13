@@ -1,0 +1,27 @@
+---
+description: Tareas pesadas, descargas y colas fuera del hilo de UI; la app nunca se congela ni miente
+globs:
+alwaysApply: false
+---
+
+# Trabajo en segundo plano
+
+Aplica a descargas (APK, adjuntos), sincronización, colas offline, cálculos largos y llamadas de red encadenadas.
+
+## Obligatorio
+
+- La UI **no** se bloquea: trabajo pesado fuera del hilo principal; progreso visible o indicador honesto.
+- Toda operación larga es **cancelable** o al menos informa de que sigue en curso.
+- Si falla la red: la app **sigue funcionando**. Un fallo de descarga no deja pantalla en blanco ni bloquea el arranque.
+- Reintentos con espera creciente y **tope**. Nunca un bucle de reintento infinito contra el servidor.
+- Una operación en cola se muestra como *pendiente*, nunca como completada (ver `docs/OFFLINE.md`).
+- Los trabajos que tocan el mismo documento (cabecera + líneas) se disparan en **un** kick, no en varios (**3.27**).
+
+## Prohibido
+
+- `await` largo en el constructor de una pantalla o en el arranque.
+- Dar por buena una descarga sin verificar su integridad cuando hay hash disponible (auto-update: regla `12`).
+- Escribir en la base local desde varios trabajos sin control de orden.
+- Cerrar la tarea diciendo "queda sincronizando" sin que el usuario lo vea en la UI.
+
+Referencias: `docs/OFFLINE.md`, `docs/specs/MODULO_ACTUALIZACION.md`, `docs/LECCIONES_APRENDIDAS.md`.

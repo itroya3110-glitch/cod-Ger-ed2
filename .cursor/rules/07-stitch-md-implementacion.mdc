@@ -1,0 +1,21 @@
+---
+description: Ruta visual V1 — implementar desde el MD de pantallas; HTML a mano solo al final
+globs:
+alwaysApply: false
+---
+
+# Stitch MD-first (ruta visual V1)
+
+1. Se genera `docs/stitch/PANTALLAS_PARA_STITCH.md` a partir de las fichas UI de `docs/ACTOR_UX_UI.md` (regla `20`). El MD **no** inventa pantallas ni roles.
+2. Se implementa la UI **desde ese MD**. No se espera a ningún diseño para empezar.
+3. El usuario puede pegar el MD en Stitch en paralelo, si quiere.
+4. Solo **al terminar el visual**, si el usuario adopta el diseño, pega el **HTML a mano** y se adapta pantalla por pantalla.
+
+## Prohibido
+
+- Pedir un ID de Stitch o usar MCP de Stitch. No se usa.
+- Bloquear el inicio de la UI esperando HTML o capturas.
+- Adoptar HTML "por tokens": si se adopta, se alinea **layout, jerarquía, radios y copy**, pantalla por pantalla (**1.x** de lecciones). Los tokens solos no cierran la auditoría.
+- Generar pantallas que no estén en la ficha UI ni en la matriz `puedeAbrir`.
+
+Referencias: `docs/stitch/COMO_USAR_EN_STITCH.md`, `docs/stitch/PLANTILLA_EJEMPLO.md`, `docs/ACTOR_UX_UI.md`, regla `09` (auditoría visual).

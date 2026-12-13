@@ -1,0 +1,24 @@
+---
+description: Máquina de trabajo CG.clarify → CG.converge y qué hace cada frase
+alwaysApply: true
+---
+
+# Máquina `CG.*` — Clarify → Converge
+
+| Frase | Qué hace | Qué NO hace |
+|---|---|---|
+| `CG.clarify` | Cierra la tabla Clarify de `docs/PROJECT_PROFILE.md` | No elige stack detallado todavía |
+| `CG.specify` | Negocio + G/W/T en el expediente (mín. 3, uno "no puede") | No se bloquea peleando con CLI ni con diseño |
+| `CG.challenge` | Cuestiona las reglas del flujo crítico → expediente §6.1 (`ANALISIS_REGLAS_NEGOCIO.md`) | No inventa reglas nuevas sin dueño |
+| `CG.plan` | Perfil + stack + `docs/TASKS.md` + `docs/VERIFICACION.md` | No implementa |
+| `CG.tasks` | Solo ajusta el backlog | No cambia alcance sin decirlo |
+| `CG.implement` | **Una** sola `TODO` hasta su puerta DONE | No abre dos tareas a la vez |
+| `CG.converge` | Cierra módulo/rebanada con el checklist de `TASKS.md` | No cierra sin evidencia ni sin artefacto publicado |
+
+## Reglas
+
+- Una sola tarea en `DOING`. Si aparece trabajo nuevo, se escribe como fila, no se mete en la actual.
+- `CG.implement` **no** cierra la tarea sin fila PASS en `docs/evidencias/REGISTRO.md` (`scripts/registro.ps1`).
+- `CG.converge` máx. 5 minutos y máx. 6 tareas por módulo (`docs/RECETA_MENOS_REWORK.md` §Tamaño del trabajo).
+- Las puertas de producto (`T-UX`, `T-DATOS`, `T-TEMA`, `T-UI`) se cierran en su sitio del orden canónico, no "después".
+- Saltar de `CG.clarify` a `CG.implement` no está permitido: sin G/W/T no hay DoD verificable.

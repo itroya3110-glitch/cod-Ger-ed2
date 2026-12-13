@@ -1,0 +1,42 @@
+---
+description: El artefacto tiene que llegar al dispositivo del dueño antes de decir que se puede probar
+globs:
+alwaysApply: false
+---
+
+# Publicar el APK cuando se anuncia prueba (canal APK directo)
+
+**Solo si** el perfil reparte Android por **APK fuera de Play**. Si no hay ese canal: `N/A` + motivo en REGISTRO.
+
+## Cuándo se publica
+
+| Momento | ¿Publicar? |
+|---|---|
+| Al cerrar rebanada o módulo (`CG.converge`) | **sí** |
+| Al anunciar "listo para probar en el teléfono" / al pedirlo el dueño | **sí** |
+| Tarea intermedia que nadie va a probar todavía | no — se acumula al siguiente publish |
+| Cambio solo de documentación | `N/A` + motivo en REGISTRO |
+
+Varias tareas del mismo turno se agrupan en **un** publish. Publicar por tarea quema ~15 min cada vez (ficha **2.7**) sin que nadie lo pruebe.
+
+## Fail closed
+
+No se dice "listo para probar en el teléfono" sin haber hecho, en el mismo turno:
+
+1. Bump `version: X.Y.Z+N` (`N` = `versionCode` **mayor** que el remoto; consultar el remoto antes de elegirlo).
+2. Build **arm64** (`--target-platform android-arm64` o split-per-abi conservando arm64), keystore **release**.
+3. Subir a Storage + escribir Remote Config / `app_config` (`version_code`, `apk_url`, `sha256` hex minúsculas, changelog).
+4. HEAD 200 de la URL + fila PASS en `docs/evidencias/REGISTRO.md`.
+
+El APK solo en `build/` **no** existe para el dueño. Runbook: `docs/PUBLISH_APK.md` · script: `scripts/upload_apk.ps1`.
+
+## Prohibido
+
+- Preguntar "¿lo subo?" cuando el perfil es APK directo y toca publicar: **subir**.
+- Reutilizar el mismo `versionCode`.
+- Pisar el remoto con un número **menor** (defaults viejos en el script).
+- Dejar más de **un** objeto actual por app en `apk/releases/`.
+- Firmar con keystore **debug** (ficha **2.9**).
+- Dar por probado el update en el mismo teléfono que compiló (ficha **2.8**): se verifica en un segundo dispositivo.
+
+Pipeline y fichas: **2.6**, **2.7**, **2.13**, **2.14**. Puerta DONE (control 9): `docs/RECETA_MENOS_REWORK.md`.

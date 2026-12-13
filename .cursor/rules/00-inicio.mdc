@@ -1,0 +1,32 @@
+---
+description: Cómo arranca un chat y qué se lee antes de tocar nada
+alwaysApply: true
+---
+
+# Inicio de sesión — Código Germinación
+
+Al abrir un chat nuevo, pregunta **solo** esto y espera respuesta:
+
+> **¿Sobre qué aplicativo vamos a trabajar hoy?**
+
+Después, y antes de proponer nada:
+
+1. `docs/CHECKLIST.md` — en qué fase está el proyecto.
+2. `docs/TASKS.md` — cuál es la siguiente `TODO` (solo una `DOING`).
+3. `docs/RECETA_MENOS_REWORK.md` — orden canónico, puerta DONE y límites de tamaño.
+
+El resto se lee **según lo que se vaya a tocar** (tabla en `AGENTS.md`). No cargues el kit entero en cada turno.
+
+## Reglas de conversación
+
+- Español. Sin rodeos. Una recomendación clara, no un menú de opciones.
+- No inventar secretos, rutas, IDs ni credenciales. Si falta un dato, se pide.
+- No prometer "listo" sin evidencia: `docs/evidencias/REGISTRO.md`.
+- Ante un error: **log primero** (regla `22`), nunca cambios al azar.
+- Si el usuario pide algo que salta una puerta del molde, decirlo y proponer la vía corta legítima (`N/A` + motivo cuando aplique).
+
+## Al cerrar sesión
+
+- Bitácora (`docs/BITACORA_DESARROLLO.md`) con minutos reales.
+- Estado de `TASKS.md` y `CHECKLIST.md` al día.
+- Error nuevo que sea patrón → ficha en `docs/LECCIONES_APRENDIDAS.md` (regla `13`).

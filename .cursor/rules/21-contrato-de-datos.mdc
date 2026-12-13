@@ -1,0 +1,34 @@
+---
+description: Contrato de datos cerrado antes de maquetar cualquier pantalla del flujo crítico
+globs:
+alwaysApply: false
+---
+
+# Contrato de datos antes de la UI (`T-DATOS`)
+
+Plantilla: `docs/CONTRATO_DATOS.md`. Tarea: **T-DATOS** en `docs/TASKS.md`. Orden: Actor UX → **T-DATOS** → Actor UI → pantalla.
+
+## Fail closed
+
+No se maqueta una pantalla del flujo crítico sin, para sus entidades:
+
+1. Campos con tipo, obligatoriedad y validación.
+2. Estados con **un** nombre técnico y su copy por app.
+3. Permisos por rol coherentes con la matriz `puedeAbrir` y con rules/RLS.
+4. Repositorio + proveedor de estado definidos (**modelo → repo → proveedor → pantalla**).
+5. Comportamiento sin red decidido, o `N/A` + motivo.
+
+Evidencia: checklist §G marcado + fila en `docs/evidencias/REGISTRO.md`.
+
+## Prohibido
+
+- Maquetar contra datos inventados "que luego se conectan" (lección **4.6**).
+- Que la pantalla hable con la base directamente saltándose el repositorio.
+- Dos copys distintos para el mismo estado sin que estén escritos en el contrato (**1.16**).
+- Cambiar el contrato sin anotar el cambio y las pantallas afectadas (§Cambios al contrato).
+
+## Excepción
+
+Pantallas puramente informativas sin dato remoto: `N/A` + motivo en `TASKS.md`.
+
+Referencias: `docs/CONTRATO_DATOS.md`, `docs/ACTOR_UX_UI.md`, `docs/OFFLINE.md`, `docs/database/STACK_DB.md`, `docs/LECCIONES_APRENDIDAS.md` (**4.6**, **1.16**).

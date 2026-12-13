@@ -1,0 +1,34 @@
+---
+description: Tema base antes de cualquier pantalla; sin ficha de tema y galería aprobada no se maqueta. Leer antes de elegir colores, tipografía, radios, densidad o animaciones
+globs:
+alwaysApply: false
+---
+
+# Tema visual (`T-TEMA`) — antes de la primera pantalla
+
+Lo que decide si la app se ve bien es el **tema**, no las pantallas dibujadas una a una. Se cierra después de `T-DATOS` y antes de `T-UI`.
+
+## Obligatorio
+
+1. **Preguntar, no suponer** (`docs/TEMA_VISUAL.md`): contexto real de uso (§A) e identidad (§B) siempre; el resto según el tipo de app, con `N/A` + motivo.
+2. Si el dueño no tiene preferencia: **proponer una opción con motivo** y anotarla como decisión. Nunca elegir en silencio.
+3. **Ficha del tema completa** antes de maquetar: semilla, esquema claro/oscuro, colores de estado, tipografía, radio base, escala de espaciado, densidad, navegación, duración de transición.
+4. **Colores de estado 1:1** con `docs/CONTRATO_DATOS.md` §C. La UI no inventa estados ni sus colores.
+5. **Un solo archivo de tema.** Las pantallas leen del tema; no definen color, tamaño ni radio.
+6. **Galería de componentes** vista en el **dispositivo del perfil** y aprobada por el dueño. Es la evidencia de esta puerta.
+
+## Prohibido
+
+- Maquetar la primera pantalla sin la ficha de tema cerrada.
+- Colores, tamaños de texto o radios cableados en las pantallas (lo marca `scripts/auditar_ui.ps1`).
+- Dos temas copiados para cliente y ops: uno compartido con acento por app.
+- Añadir modo oscuro "después": se decide en §J o se declara `N/A` con motivo.
+- Animación decorativa sin decisión escrita. Por defecto: transiciones 150–250 ms y una sola animación con significado.
+- Distinguir un estado **solo** por color.
+
+## Referencias
+
+- `docs/TEMA_VISUAL.md` (cuestionario + ficha + cierre)
+- `docs/ACTOR_UX_UI.md` §E (fichas de pantalla; toman densidad y forma del tema)
+- `docs/CONTRATO_DATOS.md` §C (estados y copy)
+- Reglas `09` (auditoría visual), `20` (Actor UX/UI), `21` (contrato de datos)

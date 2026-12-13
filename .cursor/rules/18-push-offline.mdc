@@ -1,0 +1,42 @@
+---
+description: Puertas obligatorias Push FCM bidireccional + humo offline antes de DONE en dual-app / Android APK
+globs: "{src,app,lib,pages,android,ios,test,tests,integration_test}/**/*"
+alwaysApply: true
+---
+
+# Push + Offline — fail closed (Código Germinación)
+
+**Nunca** marcar `DONE` / “proceso listo” / rebanada cerrada en productos con **par cliente+ops** o **Android APK** sin evidencia de:
+
+1. **T-PUSH** — FCM (o stack equivalente) **bidireccional** en dispositivos físicos: cliente crea pedido → ops recibe push (incl. background); ops cambia estado → cliente recibe push con el nuevo estado (incl. background). **PASS en `docs/evidencias/REGISTRO.md`**.
+2. **T-OFFLINE** — humo offline en las apps del perfil: crear/encolar/acción sin red, recuperar al online, **UI honesta** (no fingir «recibido en planta» / éxito remoto). **PASS en REGISTRO**.
+
+## N/A
+
+Solo con **motivo** explícito (p. ej. web-only, sin par cliente+ops, sin canal móvil). Anotar en TASKS + CHECKLIST + REGISTRO.
+
+## Demo
+
+En **modo demo**, si hay cliente+ops, push+offline **no** se saltan sin N/A+motivo (`docs/MODO_DEMO.md`).
+
+## Arquitectura offline (si el perfil promete escritura sin red)
+
+Antes de probar `T-OFFLINE` se implementa el patrón de `docs/ARQUITECTURA_OFFLINE.md`, no un almacén improvisado. Núcleo no negociable:
+
+- **Persistencia nativa del backend APAGADA.** Una sola caja local propia con **dos tablas**: `cache_entries` (lectura, `UNIQUE(coleccion, doc_id)`) y `outbox_queue` (escritura, PK = `client_id`).
+- **El id lo genera el cliente** (UUID) antes de mostrar el objeto: `client_id = idempotency_key = outbox.id = doc.id`. Upsert remoto con **merge**, nunca `add()`/auto-id → sin duplicados al reconectar.
+- **Caché antes que nube** en el arranque. **Fallo de lectura = `null`, no `[]`** (una respuesta vacía por error no borra lo local).
+- Toda escritura por **un** `guardar(coleccion, id, data)`; una fila de outbox por mutación; un solo `drenarCola()` al reconectar. Estados de flujo → merge por rango, no last-write-wins.
+
+## Anti-patrones (no cerrar si fallan)
+
+- Push: el teléfono que escribe **no** envía el aviso. Function + tokens; tema solo fallback. Si no llega nada: **logs + IAM** de la SA (`datastore.user`, `firebasecloudmessaging.admin`) antes de tocar el cliente (fichas **3.33**, **4.37**).
+- Offline: un kick para cabecera+líneas; pull vacío **no** borra; tombstone solo si el usuario borró (**3.27**, **3.28**, **3.30**). Backend nativo + SQLite a la vez = dos cachés que se pisan.
+
+## Referencias
+
+- `docs/TASKS.md` (T-PUSH, T-OFFLINE)
+- `docs/RECETA_MENOS_REWORK.md`, `docs/CHECKLIST.md`, `docs/VERIFICACION.md`
+- `docs/specs/MODULO_NOTIFICACIONES_PUSH.md`, `docs/OFFLINE.md`, `docs/ARQUITECTURA_OFFLINE.md`
+- `docs/LECCIONES_APRENDIDAS.md`
+

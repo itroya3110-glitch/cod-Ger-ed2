@@ -1,0 +1,30 @@
+---
+description: Auditar cada pantalla en el dispositivo del perfil contra su ficha UI antes de pasar a la siguiente
+globs:
+alwaysApply: false
+---
+
+# Auditoría visual por pantalla
+
+Una pantalla no está terminada cuando compila: está terminada cuando se ha mirado en el **dispositivo del perfil** contra su ficha UI.
+
+## Orden
+
+Implementar → auditar en dispositivo → corregir → **luego** la siguiente pantalla. Nunca maquetar cinco pantallas y auditar al final.
+
+## Checklist (registrar en `docs/AUDITORIA_VISUAL.md`)
+
+- [ ] 1:1 con la ficha UI de `docs/ACTOR_UX_UI.md` (§E1) y con la fuente visual adoptada (MD o HTML).
+- [ ] **Un** botón primario; destructivos con confirmación.
+- [ ] Estados vacío / carga / error honestos; sin datos falsos de relleno.
+- [ ] Copy de estados **idéntico** al de la otra app del par (**1.16**).
+- [ ] Entrada visible en la navegación del rol (`Cómo se llega`); sin pantallas huérfanas (**4.9**, **4.10**).
+- [ ] Sin demos, seeds visibles ni atajos de QA en producción (**1.10**, **1.13**).
+- [ ] Cero placeholders y cero `onPressed` vacío.
+- [ ] Accesibilidad básica: contraste, tamaño de toque, foco.
+
+## Dispositivo
+
+El que diga el perfil. Si el canal es APK, se audita en el **teléfono** con el APK instalado, no en Chrome ni en emulador.
+
+Referencias: `docs/AUDITORIA_VISUAL.md`, `docs/ACTOR_UX_UI.md`, `docs/manual/AUDITORIA_NAVEGACION.md`.

@@ -1,0 +1,27 @@
+---
+description: Auto-update obligatorio cuando el canal Android es APK fuera de Play
+globs:
+alwaysApply: false
+---
+
+# Auto-update de APK (canal directo)
+
+Si el perfil reparte Android por **APK fuera de Play**, el módulo de auto-update es parte del producto, no un extra: sin él, el dueño se queda con la versión que tenga instalada. Spec: `docs/specs/MODULO_ACTUALIZACION.md`.
+
+Backend: Firebase Remote Config + Storage **o** Supabase `app_config` + Storage.
+
+## Fuente de verdad
+
+- Se compara el **entero** `versionCode` (`PackageInfo.buildNumber`) contra `version_code` remoto.
+- El semver `latest_version` solo se usa si `version_code` viene null.
+- Tras descargar: SHA-256 en **hex minúsculas**. Si el `sha256` remoto no está vacío y no coincide: borrar el archivo, **no** instalar y mostrar error en español.
+
+## Obligatorio
+
+- Comprobación al arrancar y al volver a foreground.
+- Descarga en segundo plano que no bloquea la UI (regla `05`); si falla la red, la app sigue.
+- Probar el update en un **segundo** dispositivo, no solo en el que compiló (**2.8**).
+- Keystore **release**, siempre la misma (**2.9**).
+- No-op en iOS. No usar si el canal es Google Play. Sin canal APK: `N/A` + motivo en el checklist.
+
+Publicación del artefacto: regla `19` + `docs/PUBLISH_APK.md` + `scripts/upload_apk.ps1`.

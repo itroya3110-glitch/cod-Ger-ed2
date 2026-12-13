@@ -1,0 +1,36 @@
+---
+description: Actor UX antes que Actor UI; ninguna pantalla se implementa sin ficha UI y matriz puedeAbrir. Leer antes de maquetar, crear o cambiar cualquier pantalla
+globs:
+alwaysApply: false
+---
+
+# Actor UX → Actor UI (puerta previa a la UI)
+
+Orden: Clarify → Specify → Challenge → **Actor UX** (`T-UX`, antes de Plan) → … → **contrato de datos** (`T-DATOS`, regla `21`) → **tema visual** (`T-TEMA`, regla `23`) → **Actor UI** (`T-UI`) → maquetar. La ficha UI toma densidad, forma y navegación del tema; no las reinventa por pantalla.  
+Plantilla y checklist: `docs/ACTOR_UX_UI.md`. Tareas: **T-UX** y **T-UI** en `docs/TASKS.md`.
+
+## Fail closed
+
+- **No** maquetar ni implementar una pantalla sin su **ficha UI** (incluye `Cómo se llega`), sin la fila de su rol en la matriz `puedeAbrir` y sin el contrato de datos de sus entidades (regla `21`).
+- **No** escribir el manual por rol ni cerrar módulo si la nav real no coincide con la matriz.
+- Si la UI necesita una pantalla nueva: **primero** se actualiza el Actor UX (handoff 1:1). El Actor UI no inventa.
+
+## Anti-deriva (no cerrar si fallan)
+
+1. No inventar roles; **modos ≠ roles** del proveedor de identidad (invitado = modo).
+2. No inventar pantallas ni flujos que el UX no nombró.
+3. Estados de dominio **1:1** entre apps: mismo copy visible en cliente y ops (también en push y en offline).
+4. **Un** botón primario por pantalla; destructivos con confirmación.
+5. Lo que el rol no puede hacer **se oculta** (no deshabilitado “educativo”) salvo decisión UX explícita.
+6. Sin jerga de operación en la app cliente.
+7. Vacíos honestos (modo invitado: sin historial falso); carga sin datos falsos.
+8. Sin demos, seeds visibles ni atajos de QA en UI de producción (liga con fichas **1.10**, **1.13**).
+
+## Demo
+
+Ritmo demo: solo los roles del **flujo crítico** y fichas UI de las pantallas de ese flujo. No se salta la matriz `puedeAbrir`.
+
+## Referencias
+
+- `docs/ACTOR_UX_UI.md`, `docs/CONTRATO_DATOS.md`, `docs/TASKS.md` (T-UX, T-UI), `docs/RECETA_MENOS_REWORK.md`, `docs/CHECKLIST.md`
+- `docs/LECCIONES_APRENDIDAS.md` — **1.8**, **1.10**, **1.13**, **4.6**, **4.9**, **4.10**

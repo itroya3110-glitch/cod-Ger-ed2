@@ -1,0 +1,118 @@
+# CI — Código Germinación (Flutter) para GitLab CI
+# Copiar a `.gitlab-ci.yml` si el remoto del perfil es GitLab.
+# Política: docs/CI_CD.md · Comandos: docs/VERIFICACION.md (deben ser IDÉNTICOS)
+#
+# AJUSTAR:
+#   - la imagen y su versión de Flutter (PROJECT_PROFILE).
+#   - $CI_DEFAULT_BRANCH ya apunta a la rama por defecto; no hace falta escribirla a mano.
+#   - si el proyecto no está en la raíz, poner `cd <subcarpeta>` en before_script.
+
+stages:
+  - quality
+  - build
+  - publish
+
+# AJUSTAR: imagen con Flutter + Android SDK. Fijar tag exacto (no `latest`): la CI debe ser reproducible.
+image: ghcr.io/cirruslabs/flutter:3.32.0
+
+variables:
+  PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
+
+# Caché de dependencias: acelera todos los jobs.
+cache:
+  key:
+    files:
+      - pubspec.lock
+  paths:
+    - .pub-cache/
+    - .dart_tool/
+
+before_script:
+  - flutter --version
+  - flutter pub get
+
+# ---------------------------------------------------------------
+# Calidad: corre en MR y en la rama por defecto. Bloquea el merge.
+# ---------------------------------------------------------------
+.reglas_calidad: &reglas_calidad
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+format:
+  stage: quality
+  <<: *reglas_calidad
+  script:
+    - dart format --output=none --set-exit-if-changed .
+
+analyze:
+  stage: quality
+  <<: *reglas_calidad
+  script:
+    - flutter analyze
+
+test:
+  stage: quality
+  <<: *reglas_calidad
+  script:
+    - flutter test --coverage
+
+# Control 2b de la puerta DONE: solo PROYECTO COMPLETO.
+# AJUSTAR: -Rutas con las carpetas de dominio reales y -Umbral del perfil.
+# En demo/piloto: borrar este job (cobertura informativa, ver MODO_DEMO.md).
+# Requiere un runner con pwsh; si la imagen no lo trae, correr el script en local antes de Converge.
+cobertura:
+  stage: quality
+  <<: *reglas_calidad
+  needs: ["test"]
+  script:
+    - pwsh ./scripts/cobertura.ps1 -Umbral 90 -Rutas lib/dominio,lib/aplicacion
+
+# ---------------------------------------------------------------
+# Build arm64: SOLO en la rama por defecto.
+# No en cada MR: cuesta minutos y no atrapa nada que analyze/test no vean.
+# ---------------------------------------------------------------
+build_apk:
+  stage: build
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  # AJUSTAR: firma release antes del build. Variables en Settings → CI/CD → Variables
+  # (marcadas Masked + Protected). NUNCA keystore debug (ficha 2.9).
+  # before_script:
+  #   - flutter pub get
+  #   - echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/release.jks
+  #   - printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$ANDROID_KEYSTORE_PASSWORD" "$ANDROID_KEY_ALIAS" "$ANDROID_KEY_PASSWORD" > android/key.properties
+  script:
+    - flutter build apk --release --target-platform android-arm64
+  artifacts:
+    name: "app-release-arm64-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - build/app/outputs/flutter-apk/*.apk
+    expire_in: 2 weeks
+
+# ---------------------------------------------------------------
+# Publicación del APK: STUB manual.
+# Se publica al cerrar rebanada/módulo o cuando se pide prueba en el
+# teléfono, agrupando todas las tareas del turno en un solo publish.
+#
+# La subida real la hace scripts/upload_apk.ps1 (PowerShell / Windows):
+#   pwsh scripts/upload_apk.ps1 -ApkPath <ruta> -VersionCode <N> -Changelog "..." -Backend supabase
+# El script exige versionCode MAYOR que el remoto, valida SHA-256 y hace HEAD 200.
+#
+# Runbook: docs/PUBLISH_APK.md
+# No habilitar hasta tener las variables del perfil configuradas.
+# ---------------------------------------------------------------
+publish_apk:
+  stage: publish
+  allow_failure: true
+  rules:
+    # `when` va dentro de la regla: en el nivel del job lo pisaria `on_success`.
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+  needs: ["build_apk"]
+  before_script: []
+  script:
+    - echo "STUB: la publicación se hace con scripts/upload_apk.ps1 — ver docs/PUBLISH_APK.md"
+    - echo "Fail closed: sin HEAD 200 + config remota + fila PASS en REGISTRO no hay 'listo para probar'."
+  # AJUSTAR: descomentar con un runner que tenga pwsh + la CLI del backend.
+  #   - pwsh scripts/upload_apk.ps1 -ApkPath build/app/outputs/flutter-apk/app-release.apk -VersionCode "$VERSION_CODE" -Changelog "$CHANGELOG" -Backend firebase

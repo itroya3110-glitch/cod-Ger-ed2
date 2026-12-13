@@ -1,0 +1,18 @@
+{
+  "_comentario": "Copia este archivo a .cursor/mcp.json y rellena los valores. NO lo subas al repo con tokens reales. Solo se declara lo que el perfil use: no hay MCP de Stitch (ver regla 07).",
+  "mcpServers": {
+    "supabase": {
+      "_comentario": "Solo si la ruta de datos es D2 (Supabase). El token va en variable de entorno, nunca aqui en claro.",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@supabase/mcp-server-supabase@latest",
+        "--project-ref",
+        "CAMBIAR_PROJECT_REF"
+      ],
+      "env": {
+        "SUPABASE_ACCESS_TOKEN": "${SUPABASE_ACCESS_TOKEN}"
+      }
+    }
+  }
+}
