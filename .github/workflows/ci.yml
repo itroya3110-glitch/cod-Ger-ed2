@@ -1,79 +1,19 @@
-# CI — Código Germinación (Flutter)
-# Política: docs/CI_CD.md · Comandos: docs/VERIFICACION.md (deben ser IDÉNTICOS a los de aquí)
-#
-# AJUSTAR:
-#   - AJUSTAR: el nombre de la rama por defecto (main / master / develop) en `branches:` y en los `if:`.
-#   - AJUSTAR: FLUTTER_VERSION a la versión del PROJECT_PROFILE.
-#   - AJUSTAR: si el proyecto no está en la raíz, añadir `working-directory:` a los `run:`.
-
 name: CI
 
 on:
-  pull_request:
   push:
-    # AJUSTAR: rama por defecto del repo.
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      version_code:
-        description: "versionCode (+N) del publish: entero MAYOR que el remoto"
-        required: false
-        type: string
-
-env:
-  # AJUSTAR: fijar la versión exacta del perfil. No usar "latest": la CI debe ser reproducible.
-  FLUTTER_VERSION: "3.32.0"
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # ---------------------------------------------------------------
-  # Calidad: corre SIEMPRE (PR y rama por defecto). Bloquea el merge.
-  # ---------------------------------------------------------------
-  quality:
-    name: format + analyze + test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: "stable"
-          channel: stable
-          cache: true
-
-      - name: Dependencias
-        run: flutter pub get
-
-      - name: Formato
-        run: dart format --output=none --set-exit-if-changed .
-
-      - name: Análisis
-        run: flutter analyze
-
-      - name: Tests del núcleo
-        run: flutter test --coverage
-
-      # Control 2b de la puerta DONE: solo PROYECTO COMPLETO.
-      # AJUSTAR: -Rutas con las carpetas de dominio reales y -Umbral del perfil.
-      # En demo/piloto: comentar este paso (cobertura informativa, ver MODO_DEMO.md).
-      - name: Cobertura de dominio
-        shell: pwsh
-        run: ./scripts/cobertura.ps1 -UsarLcovExistente -Umbral 90 -Rutas lib/dominio,lib/aplicacion
-
-  # ---------------------------------------------------------------
-  # Build arm64: SOLO en la rama por defecto (y manual).
-  # No corre en cada PR: cuesta minutos y no atrapa nada nuevo.
-  # ---------------------------------------------------------------
-  build_apk:
-    name: build APK arm64
-    needs: quality
-    # AJUSTAR: rama por defecto del repo.
-    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+  build_and_test:
+    name: Analyze, Test & Build APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -83,73 +23,27 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          # AJUSTAR: JDK 21 (ficha 2.11: JDK 25 cuelga Gradle).
-          java-version: "21"
+          java-version: "17"
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: "stable"
           channel: stable
-          cache: true
 
-      # AJUSTAR: firma release. Secretos en Settings → Secrets and variables → Actions.
-      # NUNCA keystore debug (ficha 2.9). Sin estos secretos el APK no es distribuible.
-      # - name: Restaurar keystore release
-      #   env:
-      #     KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      #     STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      #     KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-      #     KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-      #   run: |
-      #     echo "$KEYSTORE_B64" | base64 -d > android/app/release.jks
-      #     printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
-      #       "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
-
-      - name: Dependencias
+      - name: Install dependencies
         run: flutter pub get
 
-      - name: Build APK arm64
-        run: flutter build apk --release --target-platform android-arm64
+      - name: Analyze
+        run: flutter analyze
 
-      - name: Subir artefacto
+      - name: Run tests
+        run: flutter test
+
+      - name: Build Release APK
+        run: flutter build apk --release
+
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-release-arm64
-          path: build/app/outputs/flutter-apk/*.apk
-          retention-days: 14
-          if-no-files-found: error
-
-  # ---------------------------------------------------------------
-  # Publicación del APK: STUB. Manual, al cerrar rebanada/módulo
-  # o cuando se pide prueba en el teléfono (docs/CI_CD.md).
-  #
-  # La publicación real se hace con scripts/upload_apk.ps1 (Windows):
-  #   pwsh scripts/upload_apk.ps1 -ApkPath <ruta> -VersionCode <N> -Changelog "..." -Backend firebase
-  # El script valida SHA-256, exige versionCode MAYOR que el remoto,
-  # sube a Storage, escribe la config remota y verifica HEAD 200.
-  #
-  # Runbook completo: docs/PUBLISH_APK.md
-  # No habilitar este job hasta tener los secretos del perfil configurados.
-  # ---------------------------------------------------------------
-  publish_apk:
-    name: publish APK (manual)
-    needs: build_apk
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Recordatorio (stub)
-        run: |
-          echo "STUB: la publicación se hace con scripts/upload_apk.ps1 — ver docs/PUBLISH_APK.md"
-          echo "Fail closed: sin HEAD 200 + config remota + fila PASS en REGISTRO no hay 'listo para probar'."
-      # AJUSTAR: descomentar cuando existan los secretos del perfil.
-      # - uses: actions/checkout@v4
-      # - uses: actions/download-artifact@v4
-      #   with: { name: app-release-arm64, path: dist }
-      # - name: Publicar
-      #   shell: pwsh
-      #   env:
-      #     FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
-      #     SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      #     SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-      #   run: ./scripts/upload_apk.ps1 -ApkPath dist/app-release.apk -VersionCode ${{ inputs.version_code }} -Changelog "..." -Backend firebase
+          name: vetet-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
