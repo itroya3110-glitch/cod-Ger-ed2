@@ -1,17 +1,31 @@
-# vetet
+# VetET — Gestión Veterinaria Offline-First
 
-A new Flutter project.
+Aplicación modular en Flutter que unifica gestión multi-clínica SaaS, consultas offline-first en 4 pasos, diagramas anatómicos, PDF/ticket térmico de 58 mm y asistencia IA.
 
-## Getting Started
+## Cómo compilar nuevas versiones de la APK
 
-This project is a starting point for a Flutter application.
+```powershell
+cd C:\src\apk_mejoradas\app
+flutter pub get
+flutter analyze
+flutter test
+flutter build apk --release --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
+```
 
-A few resources to get you started if this is your first Flutter project:
+## Cómo correr en navegador (desarrollo)
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```powershell
+cd C:\src\apk_mejoradas\app
+flutter run -d web-server --web-port 8080
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Migraciones de base de datos (Drift)
+
+El esquema local vive en `lib/core/database/app_database.dart`. Para evolucionar la APK:
+1. Incrementa `schemaVersion`.
+2. Agrega el bloque `if (from < N)` dentro de `onUpgrade` en `MigrationStrategy`.
+3. Agrega una prueba unitaria de migración antes de compilar la nueva APK.
+
+## Cómo agregar nuevos módulos
+
+Crea una carpeta dentro de `lib/features/<nuevo_modulo>/` con subcarpetas `data/`, `domain/` y `presentation/`, registra su ruta en `lib/app/router/app_router.dart` y añade su flag en `lib/app/config/app_config.dart`.
