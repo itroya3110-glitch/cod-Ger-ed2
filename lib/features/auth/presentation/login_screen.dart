@@ -14,6 +14,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
+  bool _obscurePass = true;
 
   @override
   void dispose() {
@@ -66,10 +67,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: _passCtrl,
-                    obscureText: true,
-                    decoration: const InputDecoration(
+                    obscureText: _obscurePass,
+                    decoration: InputDecoration(
                       labelText: 'Contraseña',
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
+                      suffixIcon: IconButton(
+                        icon: Icon(_obscurePass ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                        onPressed: () => setState(() => _obscurePass = !_obscurePass),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -82,6 +87,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: () => context.go(AppRoutes.home),
                     icon: const Icon(Icons.login),
                     label: const Text('Continuar con Google'),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton.icon(
+                    onPressed: () => context.push(AppRoutes.tour),
+                    icon: const Icon(Icons.play_circle_outline),
+                    label: const Text('Ver recorrido inicial (4 pantallas)'),
                   ),
                   const SizedBox(height: 24),
                   const Divider(),

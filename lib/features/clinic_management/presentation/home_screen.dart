@@ -1,21 +1,21 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/app_router.dart';
 import '../../../app/theme/app_theme.dart';
 
-/// Home de la clínica veterinaria con especialidades activas y estado de red.
+/// Home de la clínica veterinaria (responsivo móvil y tablet estilo Stitch v2).
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final specialties = [
-      ('Medicina general', Icons.medical_services_outlined, true),
-      ('Ginecología', Icons.favorite_border, true),
-      ('Cardiología', Icons.monitor_heart_outlined, false),
-      ('Dermatología', Icons.healing_outlined, false),
-      ('Odontología', Icons.health_and_safety_outlined, false),
+      ('Medicina general', Icons.medical_services_outlined, true, 'Gratuita · Vacunas y consulta'),
+      ('Odontología', Icons.health_and_safety_outlined, true, 'Módulo activo · Odontograma'),
+      ('Ginecología', Icons.favorite_border, true, 'Módulo activo · Reproducción'),
+      ('Cardiología', Icons.monitor_heart_outlined, false, 'Desbloquear suscripción'),
+      ('Dermatología', Icons.healing_outlined, false, 'Desbloquear suscripción'),
     ];
 
     return Scaffold(
@@ -50,34 +50,85 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(
-            'Especialidades',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 12),
-          ...specialties.map(
-            (item) => Card(
-              child: ListTile(
-                leading: Icon(item.$2),
-                title: Text(item.$1),
-                subtitle: Text(item.$3 ? 'Módulo activo' : 'Disponible para activar'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () {
-                  if (item.$1 == 'Odontología') {
-                    context.push(AppRoutes.odontogram);
-                  } else if (item.$1 == 'Ginecología') {
-                    context.push(AppRoutes.gynecology);
-                  } else {
-                    context.push(AppRoutes.clients);
-                  }
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final isWide = constraints.maxWidth >= 700;
+          final crossAxisCount = constraints.maxWidth >= 1000 ? 3 : (isWide ? 2 : 1);
+
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Text(
+                'Módulos y Especialidades',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: crossAxisCount,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  mainAxisExtent: 86,
+                ),
+                itemCount: specialties.length,
+                itemBuilder: (_, idx) {
+                  final item = specialties[idx];
+                  final active = item.$3;
+                  return Card(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () {
+                        if (item.$1 == 'Odontología') {
+                          context.push(AppRoutes.odontogram);
+                        } else if (item.$1 == 'Ginecología') {
+                          context.push(AppRoutes.gynecology);
+                        } else {
+                          context.push(AppRoutes.clients);
+                        }
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              backgroundColor: (active
+                                      ? AppTheme.primaryEmerald
+                                      : Colors.grey)
+                                  .withValues(alpha: 0.12),
+                              child: Icon(
+                                item.$2,
+                                color: active ? AppTheme.primaryEmerald : Colors.grey,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(item.$1, style: const TextStyle(fontWeight: FontWeight.w600)),
+                                  Text(
+                                    item.$4,
+                                    style: Theme.of(context).textTheme.bodySmall,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(active ? Icons.chevron_right : Icons.lock_outline),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
                 },
               ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(AppRoutes.consultation),

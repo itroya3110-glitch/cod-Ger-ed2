@@ -7,12 +7,14 @@ import '../../features/clinic_management/presentation/supplies_balance_screen.da
 import '../../features/consultation/presentation/consultation_wizard_screen.dart';
 import '../../features/consultation/presentation/gynecology_screen.dart';
 import '../../features/consultation/presentation/odontogram_screen.dart';
+import '../../features/onboarding_clinic/presentation/onboarding_tour_screen.dart';
 import '../../features/patients/presentation/clients_screen.dart';
 import '../../features/patients/presentation/patient_detail_screen.dart';
 import '../../features/reports_printing/presentation/report_preview_screen.dart';
 
 /// Rutas principales de VetET.
 abstract final class AppRoutes {
+  static const tour = '/tour';
   static const login = '/login';
   static const home = '/home';
   static const clients = '/clients';
@@ -30,6 +32,10 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.login}) {
   return GoRouter(
     initialLocation: initialLocation,
     routes: [
+      GoRoute(
+        path: AppRoutes.tour,
+        builder: (context, state) => const OnboardingTourScreen(),
+      ),
       GoRoute(
         path: AppRoutes.login,
         builder: (context, state) => const LoginScreen(),
