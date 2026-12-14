@@ -8,12 +8,14 @@ class _ClientEntry {
     required this.name,
     required this.document,
     required this.phone,
+    this.zone = 'Zona Norte',
     List<String>? pets,
   }) : pets = pets ?? [];
 
   final String name;
   final String document;
   final String phone;
+  final String zone;
   final List<String> pets;
 }
 
@@ -27,10 +29,13 @@ class ClientsScreen extends StatefulWidget {
 
 class _ClientsScreenState extends State<ClientsScreen> {
   String _query = '';
+  String _selectedZone = 'Todas';
+  static const _zones = ['Todas', 'Zona Norte', 'Centro Ecuestre', 'Hacienda El Roble'];
+
   final List<_ClientEntry> _clients = [
-    _ClientEntry(name: 'Elena Soto', document: '1500705478', phone: '+56 9 6345 6789', pets: ['Luna (Felino)']),
-    _ClientEntry(name: 'Diego Rojas', document: '98765432-1', phone: '+56 9 7234 5678', pets: ['Toby (Canino)']),
-    _ClientEntry(name: 'Camila Fuentes', document: '12345678-9', phone: '+56 9 8123 4567', pets: ['Michi (Felino)']),
+    _ClientEntry(name: 'Elena Soto', document: '1500705478', phone: '+56 9 6345 6789', zone: 'Zona Norte', pets: ['Luna (Felino)']),
+    _ClientEntry(name: 'Diego Rojas', document: '98765432-1', phone: '+56 9 7234 5678', zone: 'Centro Ecuestre', pets: ['Toby (Canino)']),
+    _ClientEntry(name: 'Camila Fuentes', document: '12345678-9', phone: '+56 9 8123 4567', zone: 'Hacienda El Roble', pets: ['Michi (Felino)']),
   ];
 
   static const Map<String, List<String>> _breedsBySpecies = {
@@ -43,6 +48,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
   @override
   Widget build(BuildContext context) {
     final filtered = _clients.where((c) {
+      if (_selectedZone != 'Todas' && c.zone != _selectedZone) return false;
       final q = _query.trim().toLowerCase();
       if (q.isEmpty) return true;
       return c.name.toLowerCase().contains(q) ||
@@ -51,9 +57,39 @@ class _ClientsScreenState extends State<ClientsScreen> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Clientes')),
+      appBar: AppBar(
+        title: const Text('Clientes y Zonas'),
+        actions: [
+          IconButton(
+            tooltip: 'Exportar CSV / Excel',
+            onPressed: () {
+              final rows = _clients.map((c) => '${c.name},${c.document},${c.phone},${c.zone}').join('\n');
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('CSV listo (${_clients.length} clientes):\n$rows')),
+              );
+            },
+            icon: const Icon(Icons.table_view_outlined),
+          ),
+        ],
+      ),
       body: Column(
         children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Row(
+              children: _zones.map((z) {
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(z),
+                    selected: _selectedZone == z,
+                    onSelected: (_) => setState(() => _selectedZone = z),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.all(16),
             child: TextField(

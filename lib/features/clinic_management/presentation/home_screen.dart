@@ -22,6 +22,16 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('VetET — Clínica Central'),
         actions: [
+          IconButton(
+            tooltip: 'Insumos y Balance',
+            onPressed: () => context.push(AppRoutes.suppliesBalance),
+            icon: const Icon(Icons.account_balance_wallet_outlined),
+          ),
+          IconButton(
+            tooltip: 'Ajustes',
+            onPressed: () => context.push(AppRoutes.settings),
+            icon: const Icon(Icons.settings_outlined),
+          ),
           Container(
             margin: const EdgeInsets.only(right: 12),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

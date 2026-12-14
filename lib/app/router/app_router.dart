@@ -2,6 +2,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/clinic_management/presentation/home_screen.dart';
+import '../../features/clinic_management/presentation/settings_screen.dart';
+import '../../features/clinic_management/presentation/supplies_balance_screen.dart';
 import '../../features/consultation/presentation/consultation_wizard_screen.dart';
 import '../../features/patients/presentation/clients_screen.dart';
 import '../../features/patients/presentation/patient_detail_screen.dart';
@@ -15,6 +17,8 @@ abstract final class AppRoutes {
   static const patientDetail = '/patient';
   static const consultation = '/consultation';
   static const reportPreview = '/report-preview';
+  static const settings = '/settings';
+  static const suppliesBalance = '/supplies-balance';
 }
 
 /// Router base de la aplicación.
@@ -45,6 +49,14 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.login}) {
       GoRoute(
         path: AppRoutes.reportPreview,
         builder: (context, state) => const ReportPreviewScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.suppliesBalance,
+        builder: (context, state) => const SuppliesBalanceScreen(),
       ),
     ],
   );
