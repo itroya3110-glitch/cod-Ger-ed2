@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/app_router.dart';
+import '../../../core/network/vetet_api_client.dart';
 
 class _ClientEntry {
   _ClientEntry({
@@ -28,9 +29,38 @@ class ClientsScreen extends StatefulWidget {
 }
 
 class _ClientsScreenState extends State<ClientsScreen> {
+  final _api = VetEtApiClient();
   String _query = '';
   String _selectedZone = 'Todas';
   static const _zones = ['Todas', 'Zona Norte', 'Centro Ecuestre', 'Hacienda El Roble'];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRemoteTutors();
+  }
+
+  Future<void> _loadRemoteTutors() async {
+    try {
+      final items = await _api.fetchTutors();
+      if (!mounted || items.isEmpty) return;
+      setState(() {
+        _clients
+          ..clear()
+          ..addAll(
+            items.map(
+              (m) => _ClientEntry(
+                name: (m['nombre_completo'] as String?) ?? 'Sin nombre',
+                document: (m['codigo_postal'] as String?) ?? '-',
+                phone: (m['telefono'] as String?) ?? '-',
+              ),
+            ),
+          );
+      });
+    } catch (_) {
+      // Mantiene datos locales si no hay conexión
+    }
+  }
 
   final List<_ClientEntry> _clients = [
     _ClientEntry(name: 'Elena Soto', document: '1500705478', phone: '+56 9 6345 6789', zone: 'Zona Norte', pets: ['Luna (Felino)']),
@@ -154,24 +184,42 @@ class _ClientsScreenState extends State<ClientsScreen> {
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
             FilledButton(
-              onPressed: () {
+              onPressed: () async {
                 final doc = docCtrl.text.trim();
                 if (doc.isNotEmpty && !RegExp(r'^[0-9kK.-]+$').hasMatch(doc)) {
                   setModalState(() => docError = 'Solo números, K, punto o guion');
                   return;
                 }
-                if (nameCtrl.text.trim().isEmpty) return;
+                final name = nameCtrl.text.trim();
+                if (name.isEmpty) return;
+                final phone = phoneCtrl.text.trim();
                 setState(() {
                   _clients.insert(
                     0,
                     _ClientEntry(
-                      name: nameCtrl.text.trim(),
+                      name: name,
                       document: doc,
-                      phone: phoneCtrl.text.trim(),
+                      phone: phone,
                     ),
                   );
                 });
                 Navigator.pop(ctx);
+                try {
+                  await _api.createTutor(
+                    fullName: name,
+                    phone: phone,
+                    postalCode: doc,
+                  );
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Cliente guardado en MySQL')),
+                  );
+                } catch (_) {
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Guardado local (sin conexión)')),
+                  );
+                }
               },
               child: const Text('Guardar'),
             ),

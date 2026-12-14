@@ -1,0 +1,146 @@
+<?php
+declare(strict_types=1);
+
+header('Content-Type: application/json; charset=utf-8');
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
+
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
+
+$configFile = __DIR__ . '/config.php';
+if (!file_exists($configFile)) {
+    http_response_code(500);
+    echo json_encode(['error' => 'config.php no encontrado en el servidor']);
+    exit;
+}
+
+$cfg = require $configFile;
+try {
+    $pdo = new PDO(
+        "mysql:host={$cfg['host']};dbname={$cfg['db']};charset=utf8mb4",
+        $cfg['user'],
+        $cfg['pass'],
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+    );
+} catch (Throwable $e) {
+    http_response_code(500);
+    echo json_encode(['error' => 'Error de conexión MySQL']);
+    exit;
+}
+
+function readJsonBody(): array {
+    $raw = file_get_contents('php://input');
+    if (!$raw) return [];
+    $decoded = json_decode($raw, true);
+    return is_array($decoded) ? $decoded : [];
+}
+
+function uuidV4(): string {
+    $data = random_bytes(16);
+    $data[6] = chr((ord($data[6]) & 0x0f) | 0x40);
+    $data[8] = chr((ord($data[8]) & 0x3f) | 0x80);
+    return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
+}
+
+$action = $_GET['action'] ?? 'health';
+
+if ($action === 'health') {
+    echo json_encode(['ok' => true, 'service' => 'vetet-cpanel-api', 'mysql' => 'connected']);
+    exit;
+}
+
+if ($action === 'app_config') {
+    $stmt = $pdo->query('SELECT version_code, latest_version, apk_url, sha256, changelog FROM app_config WHERE id = 1');
+    echo json_encode($stmt->fetch(PDO::FETCH_ASSOC) ?: new stdClass());
+    exit;
+}
+
+if ($action === 'tutores') {
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $stmt = $pdo->query('SELECT id, clinica_id, nombre_completo, correo, telefono, direccion, codigo_postal, created_at FROM tutores ORDER BY created_at DESC LIMIT 100');
+        echo json_encode(['items' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
+        exit;
+    }
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $body = readJsonBody();
+        $name = trim((string)($body['nombre_completo'] ?? ''));
+        if ($name === '') {
+            http_response_code(400);
+            echo json_encode(['error' => 'nombre_completo es obligatorio']);
+            exit;
+        }
+        $id = $body['id'] ?? uuidV4();
+        $clinicaId = $body['clinica_id'] ?? '00000000-0000-0000-0000-000000000001';
+        $stmt = $pdo->prepare(
+            'INSERT INTO tutores (id, clinica_id, nombre_completo, correo, telefono, direccion, codigo_postal)
+             VALUES (:id, :clinica_id, :nombre, :correo, :telefono, :direccion, :cp)'
+        );
+        $stmt->execute([
+            ':id' => $id,
+            ':clinica_id' => $clinicaId,
+            ':nombre' => $name,
+            ':correo' => $body['correo'] ?? null,
+            ':telefono' => $body['telefono'] ?? null,
+            ':direccion' => $body['direccion'] ?? null,
+            ':cp' => $body['codigo_postal'] ?? null,
+        ]);
+        http_response_code(201);
+        echo json_encode(['ok' => true, 'id' => $id]);
+        exit;
+    }
+}
+
+if ($action === 'consultas') {
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $stmt = $pdo->query('SELECT id, clinica_id, animal_id, urgencia_escala, peso_registro, frecuencia_cardiaca, frecuencia_respiratoria, temperatura_c, mucosas, pulso, motilidad_izq, motilidad_der, notas_clinicas, diagnostico_resumen_dueno, total_cargos, estado_pago, created_at FROM consultas ORDER BY created_at DESC LIMIT 100');
+        echo json_encode(['items' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
+        exit;
+    }
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $body = readJsonBody();
+        $id = $body['id'] ?? uuidV4();
+        $clinicaId = $body['clinica_id'] ?? '00000000-0000-0000-0000-000000000001';
+        $animalId = $body['animal_id'] ?? '00000000-0000-0000-0000-000000000001';
+        $stmt = $pdo->prepare(
+            'INSERT INTO consultas (
+                id, clinica_id, animal_id, urgencia_escala, peso_registro,
+                frecuencia_cardiaca, frecuencia_respiratoria, temperatura_c,
+                mucosas, pulso, motilidad_izq, motilidad_der,
+                notas_clinicas, diagnostico_resumen_dueno, total_cargos, estado_pago
+            ) VALUES (
+                :id, :clinica_id, :animal_id, :urgencia, :peso,
+                :fc, :fr, :temp,
+                :mucosas, :pulso, :mot_izq, :mot_der,
+                :notas, :diag, :total, :estado_pago
+            )'
+        );
+        $stmt->execute([
+            ':id' => $id,
+            ':clinica_id' => $clinicaId,
+            ':animal_id' => $animalId,
+            ':urgencia' => $body['urgencia_escala'] ?? null,
+            ':peso' => $body['peso_registro'] ?? null,
+            ':fc' => $body['frecuencia_cardiaca'] ?? null,
+            ':fr' => $body['frecuencia_respiratoria'] ?? null,
+            ':temp' => $body['temperatura_c'] ?? null,
+            ':mucosas' => $body['mucosas'] ?? null,
+            ':pulso' => $body['pulso'] ?? null,
+            ':mot_izq' => $body['motilidad_izq'] ?? null,
+            ':mot_der' => $body['motilidad_der'] ?? null,
+            ':notas' => $body['notas_clinicas'] ?? null,
+            ':diag' => $body['diagnostico_resumen_dueno'] ?? null,
+            ':total' => $body['total_cargos'] ?? 0.00,
+            ':estado_pago' => $body['estado_pago'] ?? 'pendiente',
+        ]);
+        http_response_code(201);
+        echo json_encode(['ok' => true, 'id' => $id]);
+        exit;
+    }
+}
+
+http_response_code(404);
+echo json_encode(['error' => 'Acción no soportada']);

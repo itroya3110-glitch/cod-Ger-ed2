@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../../app/theme/app_theme.dart';
+import '../../../core/network/vetet_api_client.dart';
 
 enum _DrawTool { pen, arrow, circle }
 
@@ -90,6 +91,7 @@ class _ConsultationWizardScreenState extends State<ConsultationWizardScreen> {
   final _diagnosisCtrl = TextEditingController();
   final _diagramNotesCtrl = TextEditingController();
   final _picker = ImagePicker();
+  final _api = VetEtApiClient();
 
   static const _stepLabels = ['Diagnóstico', 'Diagrama', 'Cotización', 'Firma'];
   static const _views = ['Lateral izq.', 'Lateral der.', 'Frontal', 'Superior'];
@@ -317,13 +319,41 @@ class _ConsultationWizardScreenState extends State<ConsultationWizardScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: FilledButton(
-                  onPressed: () {
+                  onPressed: () async {
                     if (_step < 3) {
                       setState(() => _step += 1);
-                    } else {
+                      return;
+                    }
+                    try {
+                      final id = await _api.createConsultation(
+                        urgencyScore: _urgencyScore,
+                        weight: _weight,
+                        heartRate: _heartRate,
+                        respRate: _respRate,
+                        temperatureC: _temperatureC,
+                        mucosas: _mucosas,
+                        pulse: _pulse,
+                        motilityLeft: _motilityLeft,
+                        motilityRight: _motilityRight,
+                        clinicalNotes: _clinicalNotesCtrl.text.trim(),
+                        diagnosis: _diagnosisCtrl.text.trim(),
+                        totalCharges: _totalQuote,
+                      );
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Consulta firmada y guardada en MySQL (ID: ${id ?? 'OK'})',
+                          ),
+                        ),
+                      );
+                    } catch (_) {
+                      if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Consulta firmada · Folio INF-20261214-0001'),
+                          content: Text(
+                            'Consulta firmada offline · Pendiente de envío',
+                          ),
                         ),
                       );
                     }
