@@ -5,6 +5,8 @@ import '../../features/clinic_management/presentation/home_screen.dart';
 import '../../features/clinic_management/presentation/settings_screen.dart';
 import '../../features/clinic_management/presentation/supplies_balance_screen.dart';
 import '../../features/consultation/presentation/consultation_wizard_screen.dart';
+import '../../features/consultation/presentation/gynecology_screen.dart';
+import '../../features/consultation/presentation/odontogram_screen.dart';
 import '../../features/patients/presentation/clients_screen.dart';
 import '../../features/patients/presentation/patient_detail_screen.dart';
 import '../../features/reports_printing/presentation/report_preview_screen.dart';
@@ -19,6 +21,8 @@ abstract final class AppRoutes {
   static const reportPreview = '/report-preview';
   static const settings = '/settings';
   static const suppliesBalance = '/supplies-balance';
+  static const odontogram = '/odontogram';
+  static const gynecology = '/gynecology';
 }
 
 /// Router base de la aplicación.
@@ -57,6 +61,14 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.login}) {
       GoRoute(
         path: AppRoutes.suppliesBalance,
         builder: (context, state) => const SuppliesBalanceScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.odontogram,
+        builder: (context, state) => const OdontogramScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.gynecology,
+        builder: (context, state) => const GynecologyScreen(),
       ),
     ],
   );

@@ -65,7 +65,15 @@ class HomeScreen extends StatelessWidget {
                 title: Text(item.$1),
                 subtitle: Text(item.$3 ? 'Módulo activo' : 'Disponible para activar'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push(AppRoutes.clients),
+                onTap: () {
+                  if (item.$1 == 'Odontología') {
+                    context.push(AppRoutes.odontogram);
+                  } else if (item.$1 == 'Ginecología') {
+                    context.push(AppRoutes.gynecology);
+                  } else {
+                    context.push(AppRoutes.clients);
+                  }
+                },
               ),
             ),
           ),
