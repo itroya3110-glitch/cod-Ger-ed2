@@ -55,7 +55,7 @@ class HomeScreen extends StatelessWidget {
                 title: Text(item.$1),
                 subtitle: Text(item.$3 ? 'Módulo activo' : 'Disponible para activar'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push(AppRoutes.consultation),
+                onTap: () => context.push(AppRoutes.clients),
               ),
             ),
           ),

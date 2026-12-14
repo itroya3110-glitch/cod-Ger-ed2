@@ -1,13 +1,18 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:printing/printing.dart';
 
-/// Pantalla 5 (Stitch): Vista previa de Informe PDF y Ticket térmico 58 mm.
+import '../domain/pdf_report_service.dart';
+
+/// Pantalla 5: Vista previa real de Informe PDF y Ticket térmico 58 mm.
 class ReportPreviewScreen extends StatelessWidget {
   const ReportPreviewScreen({super.key});
+
+  static const _pdfService = PdfReportService();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Informe INF-20261213-0001')),
+      appBar: AppBar(title: const Text('Informe INF-20261214-0001')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -43,19 +48,51 @@ class ReportPreviewScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           FilledButton.icon(
-            onPressed: () {},
+            onPressed: () async {
+              await Printing.layoutPdf(
+                onLayout: (_) => _pdfService.buildClinicalReportPdf(
+                  clinicName: 'Clínica Central · VetET',
+                  folio: 'INF-20261214-0001',
+                  patientName: 'Luna (Felino · Siamés)',
+                  tutorName: 'Jhonny Gallego',
+                  diagnosis: 'Presuntivo — Control general',
+                  totalFormatted: '\$18.000',
+                  vetLicense: 'TP 12345',
+                ),
+              );
+            },
             icon: const Icon(Icons.picture_as_pdf_outlined),
-            label: const Text('Descargar PDF'),
+            label: const Text('Descargar / Ver PDF'),
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
-            onPressed: () {},
+            onPressed: () async {
+              final bytes = await _pdfService.buildClinicalReportPdf(
+                clinicName: 'Clínica Central · VetET',
+                folio: 'INF-20261214-0001',
+                patientName: 'Luna (Felino · Siamés)',
+                tutorName: 'Jhonny Gallego',
+                diagnosis: 'Presuntivo — Control general',
+                totalFormatted: '\$18.000',
+                vetLicense: 'TP 12345',
+              );
+              await Printing.sharePdf(bytes: bytes, filename: 'INF-20261214-0001.pdf');
+            },
             icon: const Icon(Icons.share_outlined),
             label: const Text('Compartir por WhatsApp'),
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
-            onPressed: () {},
+            onPressed: () async {
+              await Printing.layoutPdf(
+                onLayout: (_) => _pdfService.buildThermalTicket58mm(
+                  clinicName: 'Clínica Central · VetET',
+                  folio: 'INF-20261214-0001',
+                  patientName: 'Luna',
+                  totalFormatted: '\$18.000',
+                ),
+              );
+            },
             icon: const Icon(Icons.receipt_long_outlined),
             label: const Text('Ver / Imprimir ticket 58 mm'),
           ),
