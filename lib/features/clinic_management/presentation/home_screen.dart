@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/app_router.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../auth/data/session_store.dart';
+import '../../auth/domain/auth_user.dart';
 
 /// Home de la clínica veterinaria (responsivo móvil y tablet estilo Stitch v2).
 class HomeScreen extends StatelessWidget {
@@ -18,10 +20,30 @@ class HomeScreen extends StatelessWidget {
       ('Dermatología', Icons.healing_outlined, false, 'Desbloquear suscripción'),
     ];
 
-    return Scaffold(
+    return ValueListenableBuilder<AuthUser?>(
+      valueListenable: SessionStore.currentUser,
+      builder: (context, user, _) {
+        final isAdmin = user?.role == UserRole.superAdmin || user?.role == UserRole.clinicAdmin;
+        return Scaffold(
       appBar: AppBar(
-        title: const Text('VetET — Clínica Central'),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('VetET — Clínica Central'),
+            if (user != null)
+              Text(
+                '${user.fullName} · ${SessionStore.roleLabel(user.role)}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+          ],
+        ),
         actions: [
+          if (isAdmin)
+            IconButton(
+              tooltip: 'Panel SaaS',
+              onPressed: () => context.push(AppRoutes.saasAdmin),
+              icon: const Icon(Icons.admin_panel_settings_outlined),
+            ),
           IconButton(
             tooltip: 'Agenda',
             onPressed: () => context.push(AppRoutes.agenda),
@@ -46,6 +68,15 @@ class HomeScreen extends StatelessWidget {
             tooltip: 'Ajustes',
             onPressed: () => context.push(AppRoutes.settings),
             icon: const Icon(Icons.settings_outlined),
+          ),
+          IconButton(
+            tooltip: 'Cerrar sesión',
+            onPressed: () async {
+              await SessionStore.clear();
+              if (!context.mounted) return;
+              context.go(AppRoutes.login);
+            },
+            icon: const Icon(Icons.logout),
           ),
           Container(
             margin: const EdgeInsets.only(right: 12),
@@ -150,6 +181,8 @@ class HomeScreen extends StatelessWidget {
         icon: const Icon(Icons.add),
         label: const Text('Nueva consulta'),
       ),
+        );
+      },
     );
   }
 }

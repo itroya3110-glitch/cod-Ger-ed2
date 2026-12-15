@@ -6,20 +6,33 @@ import '../../../app/theme/app_theme.dart';
 
 /// Pantalla 3 (Stitch): Ficha del paciente con alertas, vacunas e historial.
 class PatientDetailScreen extends StatelessWidget {
-  const PatientDetailScreen({super.key});
+  const PatientDetailScreen({super.key, this.patient});
+
+  final Map<String, dynamic>? patient;
 
   @override
   Widget build(BuildContext context) {
+    final name = (patient?['nombre'] as String?) ?? 'Luna';
+    final species = (patient?['especie'] as String?) ?? 'Felino';
+    final breed = (patient?['raza'] as String?) ?? 'Siamés';
+    final tutorName = (patient?['tutor_name'] as String?) ?? 'Jhonny Gallego';
+    final weight = patient?['peso_actual']?.toString() ?? '4.2';
+    final sex = (patient?['sexo'] as String?) ?? 'Hembra';
+    final notes = (patient?['caracteristicas'] as String?)?.trim() ?? '';
+    final alertText = notes.isNotEmpty
+        ? 'Alerta / Características: $notes'
+        : 'Alerta médica: Alergia reportada a penicilinas.';
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Ficha del Paciente')),
+      appBar: AppBar(title: Text('Ficha · $name')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Card(
             child: ListTile(
               leading: const CircleAvatar(child: Icon(Icons.pets)),
-              title: const Text('Luna · Felino (Siamés)'),
-              subtitle: const Text('Tutor: Jhonny Gallego · Peso: 4.2 kg'),
+              title: Text('$name · $species${breed.isNotEmpty ? ' ($breed)' : ''}'),
+              subtitle: Text('Tutor: $tutorName · Sexo: $sex · Peso: $weight kg'),
             ),
           ),
           const SizedBox(height: 12),
@@ -30,14 +43,14 @@ class PatientDetailScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppTheme.alertRed.withValues(alpha: 0.4)),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.warning_amber_rounded, color: AppTheme.alertRed),
-                SizedBox(width: 8),
+                const Icon(Icons.warning_amber_rounded, color: AppTheme.alertRed),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Alerta médica: Alergia reportada a penicilinas.',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                    alertText,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
               ],

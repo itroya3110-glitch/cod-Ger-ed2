@@ -6,18 +6,20 @@ import '../../../core/network/vetet_api_client.dart';
 
 class _ClientEntry {
   _ClientEntry({
+    required this.id,
     required this.name,
     required this.document,
     required this.phone,
     this.zone = 'Zona Norte',
-    List<String>? pets,
-  }) : pets = pets ?? [];
+    List<Map<String, dynamic>>? patientRecords,
+  }) : patientRecords = patientRecords ?? [];
 
+  String id;
   final String name;
   final String document;
   final String phone;
   final String zone;
-  final List<String> pets;
+  final List<Map<String, dynamic>> patientRecords;
 }
 
 /// Pantalla de Clientes con buscador, alta de tutor y alta de paciente con autocompletado de raza.
@@ -42,18 +44,35 @@ class _ClientsScreenState extends State<ClientsScreen> {
 
   Future<void> _loadRemoteTutors() async {
     try {
-      final items = await _api.fetchTutors();
+      final results = await Future.wait([
+        _api.fetchTutors(),
+        _api.fetchPatients(),
+      ]);
+      final items = results[0];
+      final patients = results[1];
       if (!mounted || items.isEmpty) return;
+
+      final byTutor = <String, List<Map<String, dynamic>>>{};
+      for (final p in patients) {
+        final tId = (p['tutor_id'] as String?) ?? '';
+        byTutor.putIfAbsent(tId, () => []).add(p);
+      }
+
       setState(() {
         _clients
           ..clear()
           ..addAll(
             items.map(
-              (m) => _ClientEntry(
-                name: (m['nombre_completo'] as String?) ?? 'Sin nombre',
-                document: (m['codigo_postal'] as String?) ?? '-',
-                phone: (m['telefono'] as String?) ?? '-',
-              ),
+              (m) {
+                final id = (m['id'] as String?) ?? '';
+                return _ClientEntry(
+                  id: id,
+                  name: (m['nombre_completo'] as String?) ?? 'Sin nombre',
+                  document: (m['codigo_postal'] as String?) ?? '-',
+                  phone: (m['telefono'] as String?) ?? '-',
+                  patientRecords: byTutor[id] ?? [],
+                );
+              },
             ),
           );
       });
@@ -63,9 +82,25 @@ class _ClientsScreenState extends State<ClientsScreen> {
   }
 
   final List<_ClientEntry> _clients = [
-    _ClientEntry(name: 'Elena Soto', document: '1500705478', phone: '+56 9 6345 6789', zone: 'Zona Norte', pets: ['Luna (Felino)']),
-    _ClientEntry(name: 'Diego Rojas', document: '98765432-1', phone: '+56 9 7234 5678', zone: 'Centro Ecuestre', pets: ['Toby (Canino)']),
-    _ClientEntry(name: 'Camila Fuentes', document: '12345678-9', phone: '+56 9 8123 4567', zone: 'Hacienda El Roble', pets: ['Michi (Felino)']),
+    _ClientEntry(
+      id: 'local-1',
+      name: 'Elena Soto',
+      document: '1500705478',
+      phone: '+56 9 6345 6789',
+      zone: 'Zona Norte',
+      patientRecords: [
+        {
+          'nombre': 'Luna',
+          'especie': 'Felino',
+          'raza': 'Siamés',
+          'peso_actual': '4.2',
+          'sexo': 'Hembra',
+          'caracteristicas': 'Alergia reportada a penicilinas.',
+        },
+      ],
+    ),
+    _ClientEntry(id: 'local-2', name: 'Diego Rojas', document: '98765432-1', phone: '+56 9 7234 5678', zone: 'Centro Ecuestre'),
+    _ClientEntry(id: 'local-3', name: 'Camila Fuentes', document: '12345678-9', phone: '+56 9 8123 4567', zone: 'Hacienda El Roble'),
   ];
 
   static const Map<String, List<String>> _breedsBySpecies = {
@@ -138,12 +173,44 @@ class _ClientsScreenState extends State<ClientsScreen> {
               itemBuilder: (context, i) {
                 final c = filtered[i];
                 return Card(
-                  child: ListTile(
-                    leading: CircleAvatar(child: Text(c.name[0])),
-                    title: Text(c.name),
-                    subtitle: Text('${c.document} · ${c.phone}'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _showAddPetDialog(c),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ListTile(
+                          leading: CircleAvatar(child: Text(c.name[0])),
+                          title: Text(c.name),
+                          subtitle: Text('${c.document} · ${c.phone}'),
+                          trailing: TextButton.icon(
+                            onPressed: () => _showAddPetDialog(c),
+                            icon: const Icon(Icons.pets, size: 18),
+                            label: const Text('+ Mascota'),
+                          ),
+                          onTap: () => _showAddPetDialog(c),
+                        ),
+                        if (c.patientRecords.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 4,
+                              children: c.patientRecords.map((p) {
+                                final petName = (p['nombre'] as String?) ?? 'Mascota';
+                                final species = (p['especie'] as String?) ?? '';
+                                return ActionChip(
+                                  avatar: const Icon(Icons.pets, size: 16),
+                                  label: Text('$petName ($species)'),
+                                  onPressed: () => context.push(
+                                    AppRoutes.patientDetail,
+                                    extra: {...p, 'tutor_name': c.name},
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 );
               },
@@ -193,23 +260,23 @@ class _ClientsScreenState extends State<ClientsScreen> {
                 final name = nameCtrl.text.trim();
                 if (name.isEmpty) return;
                 final phone = phoneCtrl.text.trim();
-                setState(() {
-                  _clients.insert(
-                    0,
-                    _ClientEntry(
-                      name: name,
-                      document: doc,
-                      phone: phone,
-                    ),
-                  );
-                });
+                final entry = _ClientEntry(
+                  id: 'local-${DateTime.now().millisecondsSinceEpoch}',
+                  name: name,
+                  document: doc,
+                  phone: phone,
+                );
+                setState(() => _clients.insert(0, entry));
                 Navigator.pop(ctx);
                 try {
-                  await _api.createTutor(
+                  final remoteId = await _api.createTutor(
                     fullName: name,
                     phone: phone,
                     postalCode: doc,
                   );
+                  if (remoteId != null && remoteId.isNotEmpty) {
+                    entry.id = remoteId;
+                  }
                   if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Cliente guardado en MySQL')),
@@ -231,61 +298,137 @@ class _ClientsScreenState extends State<ClientsScreen> {
 
   Future<void> _showAddPetDialog(_ClientEntry client) async {
     String species = 'Canino';
+    String sex = 'Macho';
     final petCtrl = TextEditingController();
+    final weightCtrl = TextEditingController();
+    final notesCtrl = TextEditingController();
     String selectedBreed = '';
+
+    Future<void> savePet(BuildContext ctx, {required bool goToConsultation}) async {
+      final petName = petCtrl.text.trim();
+      if (petName.isEmpty) return;
+      final weight = double.tryParse(weightCtrl.text.trim().replaceAll(',', '.'));
+      final notes = notesCtrl.text.trim();
+      final record = <String, dynamic>{
+        'tutor_id': client.id,
+        'tutor_name': client.name,
+        'nombre': petName,
+        'especie': species,
+        'raza': selectedBreed,
+        'sexo': sex,
+        'peso_actual': weight?.toString() ?? '-',
+        'caracteristicas': notes,
+      };
+      setState(() => client.patientRecords.insert(0, record));
+      Navigator.pop(ctx);
+
+      try {
+        final remoteId = await _api.createPatient(
+          tutorId: client.id,
+          name: petName,
+          species: species,
+          breed: selectedBreed,
+          sex: sex,
+          weight: weight,
+          notes: notes.isEmpty ? null : notes,
+        );
+        if (remoteId != null) record['id'] = remoteId;
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Paciente guardado en MySQL')),
+          );
+        }
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Paciente guardado local (sin conexión)')),
+          );
+        }
+      }
+
+      if (!mounted) return;
+      if (goToConsultation) {
+        context.push(AppRoutes.consultation);
+      } else {
+        context.push(AppRoutes.patientDetail, extra: record);
+      }
+    }
 
     await showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => AlertDialog(
           title: Text('Paciente de ${client.name}'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(controller: petCtrl, decoration: const InputDecoration(labelText: 'Nombre de la mascota *')),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
-                initialValue: species,
-                decoration: const InputDecoration(labelText: 'Especie'),
-                items: _breedsBySpecies.keys
-                    .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                    .toList(),
-                onChanged: (v) => setModalState(() => species = v ?? 'Canino'),
-              ),
-              const SizedBox(height: 8),
-              Autocomplete<String>(
-                optionsBuilder: (textEditingValue) {
-                  final list = _breedsBySpecies[species] ?? const [];
-                  if (textEditingValue.text.isEmpty) return list;
-                  return list.where(
-                    (b) => b.toLowerCase().contains(textEditingValue.text.toLowerCase()),
-                  );
-                },
-                onSelected: (val) => selectedBreed = val,
-                fieldViewBuilder: (context, controller, focusNode, onSubmit) => TextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  decoration: const InputDecoration(labelText: 'Raza (autocompletado)'),
-                  onChanged: (v) => selectedBreed = v,
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(controller: petCtrl, decoration: const InputDecoration(labelText: 'Nombre de la mascota *')),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  initialValue: species,
+                  decoration: const InputDecoration(labelText: 'Especie'),
+                  items: _breedsBySpecies.keys
+                      .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                      .toList(),
+                  onChanged: (v) => setModalState(() => species = v ?? 'Canino'),
                 ),
-              ),
-            ],
+                const SizedBox(height: 8),
+                Autocomplete<String>(
+                  optionsBuilder: (textEditingValue) {
+                    final list = _breedsBySpecies[species] ?? const [];
+                    if (textEditingValue.text.isEmpty) return list;
+                    return list.where(
+                      (b) => b.toLowerCase().contains(textEditingValue.text.toLowerCase()),
+                    );
+                  },
+                  onSelected: (val) => selectedBreed = val,
+                  fieldViewBuilder: (context, controller, focusNode, onSubmit) => TextField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    decoration: const InputDecoration(labelText: 'Raza (autocompletado)'),
+                    onChanged: (v) => selectedBreed = v,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        initialValue: sex,
+                        decoration: const InputDecoration(labelText: 'Sexo'),
+                        items: const [
+                          DropdownMenuItem(value: 'Macho', child: Text('Macho')),
+                          DropdownMenuItem(value: 'Hembra', child: Text('Hembra')),
+                        ],
+                        onChanged: (v) => setModalState(() => sex = v ?? 'Macho'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextField(
+                        controller: weightCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(labelText: 'Peso (kg)'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: notesCtrl,
+                  decoration: const InputDecoration(labelText: 'Alergias / características'),
+                ),
+              ],
+            ),
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(ctx);
-                context.push(AppRoutes.patientDetail);
-              },
-              child: const Text('Ver ficha'),
+              onPressed: () => savePet(ctx, goToConsultation: false),
+              child: const Text('Guardar y ver ficha'),
             ),
             FilledButton(
-              onPressed: () {
-                if (petCtrl.text.trim().isEmpty) return;
-                setState(() => client.pets.add('${petCtrl.text.trim()} ($species · $selectedBreed)'));
-                Navigator.pop(ctx);
-                context.push(AppRoutes.consultation);
-              },
+              onPressed: () => savePet(ctx, goToConsultation: true),
               child: const Text('Guardar e ir a consulta'),
             ),
           ],

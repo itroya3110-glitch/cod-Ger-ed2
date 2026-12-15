@@ -14,6 +14,7 @@ import '../../features/onboarding_clinic/presentation/onboarding_tour_screen.dar
 import '../../features/patients/presentation/clients_screen.dart';
 import '../../features/patients/presentation/patient_detail_screen.dart';
 import '../../features/reports_printing/presentation/report_preview_screen.dart';
+import '../../features/saas_admin/presentation/saas_admin_screen.dart';
 
 /// Rutas principales de VetET.
 abstract final class AppRoutes {
@@ -31,6 +32,7 @@ abstract final class AppRoutes {
   static const agenda = '/agenda';
   static const help = '/help';
   static const consultationsHistory = '/consultations-history';
+  static const saasAdmin = '/saas-admin';
 }
 
 /// Router base de la aplicación.
@@ -56,7 +58,10 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.login}) {
       ),
       GoRoute(
         path: AppRoutes.patientDetail,
-        builder: (context, state) => const PatientDetailScreen(),
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          return PatientDetailScreen(patient: extra);
+        },
       ),
       GoRoute(
         path: AppRoutes.consultation,
@@ -93,6 +98,10 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.login}) {
       GoRoute(
         path: AppRoutes.consultationsHistory,
         builder: (context, state) => const ConsultationsHistoryScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.saasAdmin,
+        builder: (context, state) => const SaasAdminScreen(),
       ),
     ],
   );
