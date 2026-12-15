@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/router/app_router.dart';
 import '../../../core/network/vetet_api_client.dart';
@@ -199,10 +200,12 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(
-                    Icons.pets_rounded,
-                    size: 56,
-                    color: theme.colorScheme.primary,
+                  Center(
+                    child: Image.asset(
+                      'assets/images/equutech_logo.png',
+                      height: 84,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -250,6 +253,15 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: _loading ? null : _enterOfflineDemo,
                     icon: const Icon(Icons.offline_bolt_outlined),
                     label: const Text('Modo demo offline'),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: () => launchUrl(
+                      Uri.parse('https://veterinaria.ilionsystems.com/descargar.html'),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                    icon: const Icon(Icons.android),
+                    label: const Text('Descargar instalador APK (Android)'),
                   ),
                   const SizedBox(height: 8),
                   TextButton.icon(
