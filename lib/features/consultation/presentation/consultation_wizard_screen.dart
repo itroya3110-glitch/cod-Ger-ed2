@@ -8,7 +8,7 @@ import 'package:speech_to_text/speech_to_text.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/network/vetet_api_client.dart';
 
-enum _DrawTool { pen, arrow, circle }
+enum _DrawTool { pen, arrow, circle, text }
 
 enum _AiDiagramStatus { idle, generating, notGenerated }
 
@@ -16,10 +16,16 @@ class _DiagramShape {
   const _DiagramShape({
     required this.tool,
     required this.points,
+    required this.color,
+    required this.strokeWidth,
+    this.label,
   });
 
   final _DrawTool tool;
   final List<Offset> points;
+  final Color color;
+  final double strokeWidth;
+  final String? label;
 }
 
 class _TreatmentItem {
@@ -69,6 +75,8 @@ class _ConsultationWizardScreenState extends State<ConsultationWizardScreen> {
 
   // Paso 2: Diagrama, imagen manual y control de errores IA
   _DrawTool _activeTool = _DrawTool.pen;
+  Color _activeColor = AppTheme.primaryEmerald;
+  double _strokeWidth = 3.0;
   final Map<String, List<_DiagramShape>> _shapesByView = {
     'Lateral izq.': [],
     'Lateral der.': [],
@@ -697,26 +705,71 @@ class _ConsultationWizardScreenState extends State<ConsultationWizardScreen> {
                   ),
                 ),
               GestureDetector(
-                onPanStart: (d) => setState(() => _currentPoints = [d.localPosition]),
-                onPanUpdate: (d) => setState(() {
-                  if (_activeTool == _DrawTool.pen) {
-                    _currentPoints = [..._currentPoints, d.localPosition];
-                  } else if (_currentPoints.isNotEmpty) {
-                    _currentPoints = [_currentPoints.first, d.localPosition];
-                  }
-                }),
-                onPanEnd: (_) => setState(() {
-                  if (_currentPoints.isNotEmpty) {
-                    _shapesByView[_view]!.add(
-                      _DiagramShape(tool: _activeTool, points: _currentPoints),
-                    );
-                    _currentPoints = [];
-                  }
-                }),
+                onTapDown: _activeTool == _DrawTool.text
+                    ? (d) async {
+                        final ctrl = TextEditingController();
+                        final label = await showDialog<String>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: const Text('Anotación en diagrama'),
+                            content: TextField(
+                              controller: ctrl,
+                              decoration: const InputDecoration(labelText: 'Texto corto'),
+                            ),
+                            actions: [
+                              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+                              FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('Agregar')),
+                            ],
+                          ),
+                        );
+                        if (label != null && label.isNotEmpty) {
+                          setState(() {
+                            _shapesByView[_view]!.add(
+                              _DiagramShape(
+                                tool: _DrawTool.text,
+                                points: [d.localPosition],
+                                color: _activeColor,
+                                strokeWidth: _strokeWidth,
+                                label: label,
+                              ),
+                            );
+                          });
+                        }
+                      }
+                    : null,
+                onPanStart: _activeTool == _DrawTool.text
+                    ? null
+                    : (d) => setState(() => _currentPoints = [d.localPosition]),
+                onPanUpdate: _activeTool == _DrawTool.text
+                    ? null
+                    : (d) => setState(() {
+                          if (_activeTool == _DrawTool.pen) {
+                            _currentPoints = [..._currentPoints, d.localPosition];
+                          } else if (_currentPoints.isNotEmpty) {
+                            _currentPoints = [_currentPoints.first, d.localPosition];
+                          }
+                        }),
+                onPanEnd: _activeTool == _DrawTool.text
+                    ? null
+                    : (_) => setState(() {
+                          if (_currentPoints.isNotEmpty) {
+                            _shapesByView[_view]!.add(
+                              _DiagramShape(
+                                tool: _activeTool,
+                                points: _currentPoints,
+                                color: _activeColor,
+                                strokeWidth: _strokeWidth,
+                              ),
+                            );
+                            _currentPoints = [];
+                          }
+                        }),
                 child: CustomPaint(
                   painter: _DiagramPainter(
                     shapes: currentShapes,
                     activeTool: _activeTool,
+                    activeColor: _activeColor,
+                    strokeWidth: _strokeWidth,
                     currentPoints: _currentPoints,
                   ),
                 ),
@@ -725,8 +778,10 @@ class _ConsultationWizardScreenState extends State<ConsultationWizardScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 6,
+          runSpacing: 6,
           children: [
             IconButton.filledTonal(
               tooltip: 'Lápiz',
@@ -734,21 +789,52 @@ class _ConsultationWizardScreenState extends State<ConsultationWizardScreen> {
               onPressed: () => setState(() => _activeTool = _DrawTool.pen),
               icon: const Icon(Icons.edit_outlined),
             ),
-            const SizedBox(width: 6),
             IconButton.filledTonal(
               tooltip: 'Flecha',
               isSelected: _activeTool == _DrawTool.arrow,
               onPressed: () => setState(() => _activeTool = _DrawTool.arrow),
               icon: const Icon(Icons.north_east),
             ),
-            const SizedBox(width: 6),
             IconButton.filledTonal(
               tooltip: 'Círculo',
               isSelected: _activeTool == _DrawTool.circle,
               onPressed: () => setState(() => _activeTool = _DrawTool.circle),
               icon: const Icon(Icons.circle_outlined),
             ),
-            const SizedBox(width: 6),
+            IconButton.filledTonal(
+              tooltip: 'Texto',
+              isSelected: _activeTool == _DrawTool.text,
+              onPressed: () => setState(() => _activeTool = _DrawTool.text),
+              icon: const Icon(Icons.text_fields),
+            ),
+            ...[
+              AppTheme.primaryEmerald,
+              const Color(0xFF0284C7),
+              AppTheme.offlineAmber,
+              AppTheme.alertRed,
+            ].map((c) {
+              final selected = _activeColor == c;
+              return InkWell(
+                onTap: () => setState(() => _activeColor = c),
+                child: CircleAvatar(
+                  radius: 14,
+                  backgroundColor: c,
+                  child: selected
+                      ? const Icon(Icons.check, size: 14, color: Colors.white)
+                      : null,
+                ),
+              );
+            }),
+            DropdownButton<double>(
+              value: _strokeWidth,
+              underline: const SizedBox.shrink(),
+              items: const [2.0, 3.0, 5.0, 8.0]
+                  .map((w) => DropdownMenuItem(value: w, child: Text('${w.toInt()}px')))
+                  .toList(),
+              onChanged: (w) {
+                if (w != null) setState(() => _strokeWidth = w);
+              },
+            ),
             IconButton(
               tooltip: 'Deshacer',
               onPressed: currentShapes.isEmpty
@@ -910,29 +996,38 @@ class _DiagramPainter extends CustomPainter {
   const _DiagramPainter({
     required this.shapes,
     required this.activeTool,
+    required this.activeColor,
+    required this.strokeWidth,
     required this.currentPoints,
   });
 
   final List<_DiagramShape> shapes;
   final _DrawTool activeTool;
+  final Color activeColor;
+  final double strokeWidth;
   final List<Offset> currentPoints;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = AppTheme.primaryEmerald
-      ..strokeWidth = 3.0
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-
     final allShapes = [
       ...shapes,
       if (currentPoints.isNotEmpty)
-        _DiagramShape(tool: activeTool, points: currentPoints),
+        _DiagramShape(
+          tool: activeTool,
+          points: currentPoints,
+          color: activeColor,
+          strokeWidth: strokeWidth,
+        ),
     ];
 
     for (final shape in allShapes) {
       if (shape.points.isEmpty) continue;
+      final paint = Paint()
+        ..color = shape.color
+        ..strokeWidth = shape.strokeWidth
+        ..strokeCap = StrokeCap.round
+        ..style = PaintingStyle.stroke;
+
       switch (shape.tool) {
         case _DrawTool.pen:
           for (var i = 0; i < shape.points.length - 1; i++) {
@@ -968,6 +1063,19 @@ class _DiagramPainter extends CustomPainter {
             final radius = (shape.points.last - center).distance;
             canvas.drawCircle(center, radius, paint);
           }
+        case _DrawTool.text:
+          final tp = TextPainter(
+            text: TextSpan(
+              text: shape.label ?? '',
+              style: TextStyle(
+                color: shape.color,
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            textDirection: TextDirection.ltr,
+          )..layout();
+          tp.paint(canvas, shape.points.first);
       }
     }
   }

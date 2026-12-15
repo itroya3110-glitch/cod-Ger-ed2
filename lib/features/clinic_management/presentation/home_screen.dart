@@ -23,9 +23,24 @@ class HomeScreen extends StatelessWidget {
         title: const Text('VetET — Clínica Central'),
         actions: [
           IconButton(
+            tooltip: 'Agenda',
+            onPressed: () => context.push(AppRoutes.agenda),
+            icon: const Icon(Icons.calendar_month_outlined),
+          ),
+          IconButton(
+            tooltip: 'Historial de Consultas',
+            onPressed: () => context.push(AppRoutes.consultationsHistory),
+            icon: const Icon(Icons.history),
+          ),
+          IconButton(
             tooltip: 'Insumos y Balance',
             onPressed: () => context.push(AppRoutes.suppliesBalance),
             icon: const Icon(Icons.account_balance_wallet_outlined),
+          ),
+          IconButton(
+            tooltip: 'Ayuda',
+            onPressed: () => context.push(AppRoutes.help),
+            icon: const Icon(Icons.help_outline),
           ),
           IconButton(
             tooltip: 'Ajustes',

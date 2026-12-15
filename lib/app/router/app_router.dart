@@ -1,10 +1,13 @@
 import 'package:go_router/go_router.dart';
 
+import '../../features/agenda/presentation/agenda_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
+import '../../features/clinic_management/presentation/help_screen.dart';
 import '../../features/clinic_management/presentation/home_screen.dart';
 import '../../features/clinic_management/presentation/settings_screen.dart';
 import '../../features/clinic_management/presentation/supplies_balance_screen.dart';
 import '../../features/consultation/presentation/consultation_wizard_screen.dart';
+import '../../features/consultation/presentation/consultations_history_screen.dart';
 import '../../features/consultation/presentation/gynecology_screen.dart';
 import '../../features/consultation/presentation/odontogram_screen.dart';
 import '../../features/onboarding_clinic/presentation/onboarding_tour_screen.dart';
@@ -25,6 +28,9 @@ abstract final class AppRoutes {
   static const suppliesBalance = '/supplies-balance';
   static const odontogram = '/odontogram';
   static const gynecology = '/gynecology';
+  static const agenda = '/agenda';
+  static const help = '/help';
+  static const consultationsHistory = '/consultations-history';
 }
 
 /// Router base de la aplicación.
@@ -75,6 +81,18 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.login}) {
       GoRoute(
         path: AppRoutes.gynecology,
         builder: (context, state) => const GynecologyScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.agenda,
+        builder: (context, state) => const AgendaScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.help,
+        builder: (context, state) => const HelpScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.consultationsHistory,
+        builder: (context, state) => const ConsultationsHistoryScreen(),
       ),
     ],
   );

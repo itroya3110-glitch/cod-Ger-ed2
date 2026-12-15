@@ -40,6 +40,15 @@ class VetEtApiClient {
     return res.data?['id'] as String?;
   }
 
+  Future<List<Map<String, dynamic>>> fetchConsultations() async {
+    final res = await _dio.get<Map<String, dynamic>>(
+      baseUrl,
+      queryParameters: {'action': 'consultas'},
+    );
+    final items = res.data?['items'] as List<dynamic>? ?? const [];
+    return items.cast<Map<String, dynamic>>();
+  }
+
   Future<String?> createConsultation({
     required int urgencyScore,
     required double weight,
