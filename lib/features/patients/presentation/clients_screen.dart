@@ -10,6 +10,8 @@ class _ClientEntry {
     required this.name,
     required this.document,
     required this.phone,
+    this.email = '',
+    this.address = '',
     this.zone = 'Zona Norte',
     List<Map<String, dynamic>>? patientRecords,
   }) : patientRecords = patientRecords ?? [];
@@ -18,6 +20,8 @@ class _ClientEntry {
   final String name;
   final String document;
   final String phone;
+  final String email;
+  final String address;
   final String zone;
   final List<Map<String, dynamic>> patientRecords;
 }
@@ -34,7 +38,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
   final _api = VetEtApiClient();
   String _query = '';
   String _selectedZone = 'Todas';
-  static const _zones = ['Todas', 'Zona Norte', 'Centro Ecuestre', 'Hacienda El Roble'];
+  final List<String> _zones = ['Todas', 'Zona Norte', 'Centro Ecuestre', 'Hacienda El Roble'];
 
   @override
   void initState() {
@@ -70,6 +74,8 @@ class _ClientsScreenState extends State<ClientsScreen> {
                   name: (m['nombre_completo'] as String?) ?? 'Sin nombre',
                   document: (m['codigo_postal'] as String?) ?? '-',
                   phone: (m['telefono'] as String?) ?? '-',
+                  email: (m['correo'] as String?) ?? '',
+                  address: (m['direccion'] as String?) ?? '',
                   patientRecords: byTutor[id] ?? [],
                 );
               },
@@ -143,16 +149,23 @@ class _ClientsScreenState extends State<ClientsScreen> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Row(
-              children: _zones.map((z) {
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(z),
-                    selected: _selectedZone == z,
-                    onSelected: (_) => setState(() => _selectedZone = z),
-                  ),
-                );
-              }).toList(),
+              children: [
+                ..._zones.map((z) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(z),
+                      selected: _selectedZone == z,
+                      onSelected: (_) => setState(() => _selectedZone = z),
+                    ),
+                  );
+                }),
+                ActionChip(
+                  avatar: const Icon(Icons.add, size: 16),
+                  label: const Text('Zona'),
+                  onPressed: _showAddZoneDialog,
+                ),
+              ],
             ),
           ),
           Padding(
@@ -187,7 +200,19 @@ class _ClientsScreenState extends State<ClientsScreen> {
                             icon: const Icon(Icons.pets, size: 18),
                             label: const Text('+ Mascota'),
                           ),
-                          onTap: () => _showAddPetDialog(c),
+                          onTap: () => context.push(
+                            AppRoutes.clientDetail,
+                            extra: {
+                              'id': c.id,
+                              'name': c.name,
+                              'document': c.document,
+                              'phone': c.phone,
+                              'email': c.email,
+                              'address': c.address,
+                              'zone': c.zone,
+                              'patients': c.patientRecords,
+                            },
+                          ),
                         ),
                         if (c.patientRecords.isNotEmpty)
                           Padding(
@@ -226,10 +251,46 @@ class _ClientsScreenState extends State<ClientsScreen> {
     );
   }
 
+  Future<void> _showAddZoneDialog() async {
+    final zoneCtrl = TextEditingController();
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Nueva zona / grupo'),
+        content: TextField(
+          controller: zoneCtrl,
+          decoration: const InputDecoration(labelText: 'Ej. Hacienda San José'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: () {
+              final z = zoneCtrl.text.trim();
+              if (z.isNotEmpty && !_zones.contains(z)) {
+                setState(() {
+                  _zones.add(z);
+                  _selectedZone = z;
+                });
+              }
+              Navigator.pop(ctx);
+            },
+            child: const Text('Agregar'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _showAddClientDialog() async {
     final nameCtrl = TextEditingController();
+    final emailCtrl = TextEditingController();
     final docCtrl = TextEditingController();
     final phoneCtrl = TextEditingController();
+    final addressCtrl = TextEditingController();
+    final petNameCtrl = TextEditingController();
+    final breedCtrl = TextEditingController();
+    String petSpecies = 'Canino';
+    String selectedZone = _zones.length > 1 ? _zones[1] : 'Zona Norte';
     String? docError;
 
     await showDialog<void>(
@@ -237,16 +298,40 @@ class _ClientsScreenState extends State<ClientsScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => AlertDialog(
           title: const Text('Nuevo cliente'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Nombre del dueño *')),
-              TextField(
-                controller: docCtrl,
-                decoration: InputDecoration(labelText: 'Documento', errorText: docError),
-              ),
-              TextField(controller: phoneCtrl, decoration: const InputDecoration(labelText: 'Teléfono')),
-            ],
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Nombre del dueño *')),
+                TextField(controller: emailCtrl, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Correo electrónico')),
+                TextField(
+                  controller: docCtrl,
+                  decoration: InputDecoration(labelText: 'Documento / Código postal', errorText: docError),
+                ),
+                TextField(controller: phoneCtrl, decoration: const InputDecoration(labelText: 'Teléfono')),
+                TextField(controller: addressCtrl, decoration: const InputDecoration(labelText: 'Dirección')),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  initialValue: selectedZone,
+                  decoration: const InputDecoration(labelText: 'Zona / Grupo'),
+                  items: _zones.where((z) => z != 'Todas').map((z) => DropdownMenuItem(value: z, child: Text(z))).toList(),
+                  onChanged: (v) => setModalState(() => selectedZone = v ?? selectedZone),
+                ),
+                const Divider(height: 20),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('Primera mascota (opcional)', style: TextStyle(fontWeight: FontWeight.bold)),
+                ),
+                TextField(controller: petNameCtrl, decoration: const InputDecoration(labelText: 'Nombre de la mascota')),
+                DropdownButtonFormField<String>(
+                  initialValue: petSpecies,
+                  decoration: const InputDecoration(labelText: 'Especie'),
+                  items: _breedsBySpecies.keys.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+                  onChanged: (v) => setModalState(() => petSpecies = v ?? 'Canino'),
+                ),
+                TextField(controller: breedCtrl, decoration: const InputDecoration(labelText: 'Raza')),
+              ],
+            ),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
@@ -260,22 +345,48 @@ class _ClientsScreenState extends State<ClientsScreen> {
                 final name = nameCtrl.text.trim();
                 if (name.isEmpty) return;
                 final phone = phoneCtrl.text.trim();
+                final email = emailCtrl.text.trim();
+                final address = addressCtrl.text.trim();
+                final petName = petNameCtrl.text.trim();
                 final entry = _ClientEntry(
                   id: 'local-${DateTime.now().millisecondsSinceEpoch}',
                   name: name,
                   document: doc,
                   phone: phone,
+                  email: email,
+                  address: address,
+                  zone: selectedZone,
+                  patientRecords: petName.isNotEmpty
+                      ? [
+                          {
+                            'nombre': petName,
+                            'especie': petSpecies,
+                            'raza': breedCtrl.text.trim(),
+                            'peso_actual': '-',
+                          },
+                        ]
+                      : [],
                 );
                 setState(() => _clients.insert(0, entry));
                 Navigator.pop(ctx);
                 try {
                   final remoteId = await _api.createTutor(
                     fullName: name,
+                    email: email.isEmpty ? null : email,
                     phone: phone,
+                    address: address.isEmpty ? null : address,
                     postalCode: doc,
                   );
                   if (remoteId != null && remoteId.isNotEmpty) {
                     entry.id = remoteId;
+                  }
+                  if (petName.isNotEmpty) {
+                    await _api.createPatient(
+                      tutorId: entry.id,
+                      name: petName,
+                      species: petSpecies,
+                      breed: breedCtrl.text.trim(),
+                    );
                   }
                   if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(

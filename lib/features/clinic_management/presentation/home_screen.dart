@@ -1,5 +1,8 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/router/app_router.dart';
 import '../../../app/theme/app_theme.dart';
@@ -7,8 +10,57 @@ import '../../auth/data/session_store.dart';
 import '../../auth/domain/auth_user.dart';
 
 /// Home de la clínica veterinaria (responsivo móvil y tablet estilo Stitch v2).
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  static const int currentBuildNumber = 2;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    if (!kIsWeb) {
+      _checkForUpdates();
+    }
+  }
+
+  Future<void> _checkForUpdates() async {
+    try {
+      final res = await Dio(BaseOptions(connectTimeout: const Duration(seconds: 5)))
+          .get<Map<String, dynamic>>('https://veterinaria.ilionsystems.com/api.php?action=app_config');
+      final data = res.data;
+      if (!mounted || data == null) return;
+      final remoteCode = int.tryParse('${data['version_code'] ?? 0}') ?? 0;
+      if (remoteCode <= HomeScreen.currentBuildNumber) return;
+      final latestVersion = (data['latest_version'] as String?) ?? '';
+      final changelog = (data['changelog'] as String?) ?? 'Nueva versión disponible.';
+      final apkUrl = (data['apk_url'] as String?) ?? 'https://veterinaria.ilionsystems.com/vetet.apk';
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Hay una versión nueva'),
+          content: Text('Instalada: build ${HomeScreen.currentBuildNumber} · Nueva: $latestVersion (build $remoteCode)\n\n$changelog'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Después')),
+            FilledButton.icon(
+              onPressed: () {
+                Navigator.pop(ctx);
+                launchUrl(Uri.parse(apkUrl), mode: LaunchMode.externalApplication);
+              },
+              icon: const Icon(Icons.system_update),
+              label: const Text('Descargar actualización'),
+            ),
+          ],
+        ),
+      );
+    } catch (_) {
+      // Sin conexión o en pruebas unitarias no bloquea el inicio.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

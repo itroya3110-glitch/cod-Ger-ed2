@@ -12,6 +12,7 @@ import '../../features/consultation/presentation/consultations_history_screen.da
 import '../../features/consultation/presentation/gynecology_screen.dart';
 import '../../features/consultation/presentation/odontogram_screen.dart';
 import '../../features/onboarding_clinic/presentation/onboarding_tour_screen.dart';
+import '../../features/patients/presentation/client_detail_screen.dart';
 import '../../features/patients/presentation/clients_screen.dart';
 import '../../features/patients/presentation/patient_detail_screen.dart';
 import '../../features/reports_printing/presentation/report_preview_screen.dart';
@@ -24,6 +25,7 @@ abstract final class AppRoutes {
   static const login = '/login';
   static const home = '/home';
   static const clients = '/clients';
+  static const clientDetail = '/client-detail';
   static const patientDetail = '/patient';
   static const consultation = '/consultation';
   static const reportPreview = '/report-preview';
@@ -61,6 +63,13 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.splash}) {
       GoRoute(
         path: AppRoutes.clients,
         builder: (context, state) => const ClientsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.clientDetail,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          return ClientDetailScreen(client: extra ?? const {});
+        },
       ),
       GoRoute(
         path: AppRoutes.patientDetail,

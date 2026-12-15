@@ -55,7 +55,17 @@ if ($action === 'health') {
 
 if ($action === 'app_config') {
     $stmt = $pdo->query('SELECT version_code, latest_version, apk_url, sha256, changelog FROM app_config WHERE id = 1');
-    echo json_encode($stmt->fetch(PDO::FETCH_ASSOC) ?: new stdClass());
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$row || (int)($row['version_code'] ?? 0) < 2) {
+        $row = [
+            'version_code' => 2,
+            'latest_version' => '1.0.2',
+            'apk_url' => 'https://veterinaria.ilionsystems.com/vetet.apk',
+            'sha256' => $row['sha256'] ?? '',
+            'changelog' => 'v1.0.2: Logo EQUU TECH HD, Splash, Login MySQL, Clientes con múltiples mascotas.',
+        ];
+    }
+    echo json_encode($row);
     exit;
 }
 
@@ -257,10 +267,10 @@ if ($action === 'animales') {
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $tutorId = trim((string)($_GET['tutor_id'] ?? ''));
         if ($tutorId !== '') {
-            $stmt = $pdo->prepare('SELECT id, clinica_id, tutor_id, nombre, especie, raza, sexo, edad_texto, peso_actual, caracteristicas, created_at FROM animales WHERE tutor_id = :tutor_id ORDER BY created_at DESC LIMIT 200');
+            $stmt = $pdo->prepare('SELECT id, clinica_id, tutor_id, nombre, especie, raza, sexo, edad_texto, peso_actual, caracteristicas, foto_url, fecha_ingreso, fecha_ultimo_tratamiento, created_at FROM animales WHERE tutor_id = :tutor_id ORDER BY created_at DESC LIMIT 200');
             $stmt->execute([':tutor_id' => $tutorId]);
         } else {
-            $stmt = $pdo->query('SELECT id, clinica_id, tutor_id, nombre, especie, raza, sexo, edad_texto, peso_actual, caracteristicas, created_at FROM animales ORDER BY created_at DESC LIMIT 200');
+            $stmt = $pdo->query('SELECT id, clinica_id, tutor_id, nombre, especie, raza, sexo, edad_texto, peso_actual, caracteristicas, foto_url, fecha_ingreso, fecha_ultimo_tratamiento, created_at FROM animales ORDER BY created_at DESC LIMIT 200');
         }
         echo json_encode(['items' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
         exit;
@@ -278,8 +288,8 @@ if ($action === 'animales') {
         $clinicaId = $body['clinica_id'] ?? '00000000-0000-0000-0000-000000000001';
         $tutorId = $body['tutor_id'] ?? '00000000-0000-0000-0000-000000000001';
         $stmt = $pdo->prepare(
-            'INSERT INTO animales (id, clinica_id, tutor_id, nombre, especie, raza, sexo, edad_texto, peso_actual, caracteristicas)
-             VALUES (:id, :clinica_id, :tutor_id, :nombre, :especie, :raza, :sexo, :edad_texto, :peso_actual, :caracteristicas)'
+            'INSERT INTO animales (id, clinica_id, tutor_id, nombre, especie, raza, sexo, edad_texto, peso_actual, caracteristicas, foto_url, fecha_ingreso, fecha_ultimo_tratamiento)
+             VALUES (:id, :clinica_id, :tutor_id, :nombre, :especie, :raza, :sexo, :edad_texto, :peso_actual, :caracteristicas, :foto_url, COALESCE(:fecha_ingreso, CURDATE()), :fecha_ultimo_tratamiento)'
         );
         $stmt->execute([
             ':id' => $id,
@@ -292,6 +302,9 @@ if ($action === 'animales') {
             ':edad_texto' => $body['edad_texto'] ?? null,
             ':peso_actual' => $body['peso_actual'] ?? null,
             ':caracteristicas' => $body['caracteristicas'] ?? null,
+            ':foto_url' => $body['foto_url'] ?? null,
+            ':fecha_ingreso' => $body['fecha_ingreso'] ?? null,
+            ':fecha_ultimo_tratamiento' => $body['fecha_ultimo_tratamiento'] ?? null,
         ]);
         http_response_code(201);
         echo json_encode(['ok' => true, 'id' => $id]);
